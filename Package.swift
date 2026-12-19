@@ -4,7 +4,7 @@ import PackageDescription
 let package = Package(
     name: "SpeakFlow",
     platforms: [
-        .macOS(.v15)
+        .macOS(.v14)
     ],
     products: [
         .executable(name: "SpeakFlow", targets: ["SpeakFlow"])

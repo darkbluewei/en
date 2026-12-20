@@ -107,14 +107,14 @@ enum QuizData {
         // --- 判断题 True / False ---
         QuizQuestion(
             id: "tf-1", type: .trueFalse, category: "语法介词",
-            prompt: "这句话语法正确吗："See you on tomorrow!"", audioText: "See you tomorrow!",
+            prompt: "这句话语法正确吗：「See you on tomorrow!」", audioText: "See you tomorrow!",
             options: ["正确", "错误"],
             correctAnswer: "错误",
             explanation: "tomorrow / today / yesterday 前面不能加介词 on，正确说法是 See you tomorrow!"
         ),
         QuizQuestion(
             id: "tf-2", type: .trueFalse, category: "语法三单",
-            prompt: "这句话语法正确吗："Does she like coffee?"", audioText: "Does she like coffee?",
+            prompt: "这句话语法正确吗：「Does she like coffee?」", audioText: "Does she like coffee?",
             options: ["正确", "错误"],
             correctAnswer: "正确",
             explanation: "疑问句借助了 Does，后面动词 like 恢复原形，语法完全正确！"
@@ -128,7 +128,7 @@ enum QuizData {
         ),
         QuizQuestion(
             id: "tf-4", type: .trueFalse, category: "礼貌请求",
-            prompt: "这句话语法正确吗："I'd like a table for two, please."", audioText: "I'd like a table for two, please.",
+            prompt: "这句话语法正确吗：「I'd like a table for two, please.」", audioText: "I'd like a table for two, please.",
             options: ["正确", "错误"],
             correctAnswer: "正确",
             explanation: "I'd like (= I would like) 是餐厅订位/点餐最地道的礼貌句型。"
@@ -142,7 +142,7 @@ enum QuizData {
         ),
         QuizQuestion(
             id: "tf-6", type: .trueFalse, category: "冠词用法",
-            prompt: "这句话语法正确吗："I very hungry right now."", audioText: "I am very hungry right now.",
+            prompt: "这句话语法正确吗：「I very hungry right now.」", audioText: "I am very hungry right now.",
             options: ["正确", "错误"],
             correctAnswer: "错误",
             explanation: "hungry 是形容词，英语里不能少了 be 动词，应该说 I am very hungry right now。"

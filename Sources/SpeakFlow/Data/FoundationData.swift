@@ -161,7 +161,8 @@ enum FoundationData {
                 .init(display: "Card", english: "pay by card", phonetic: "/peɪ baɪ kɑːrd/", meaning: "刷卡支付", tip: "by card 不用 the", usage: "tap to pay = 手机/芯片碰一碰。", example: "Can I pay by card here?", exampleCN: "这里可以刷卡吗？", related: ["cash", "Apple Pay"]),
                 .init(display: "Cash", english: "in cash", phonetic: "/ɪn kæʃ/", meaning: "用现金", tip: "搭配介词 in", usage: "keep the change 不用找零。", example: "Do you accept cash?", exampleCN: "你们收现金吗？", related: ["change", "ATM"]),
                 .init(display: "Tax", english: "sales tax", phonetic: "/seɪlz tæks/", meaning: "消费税", tip: "北美不含税标价", usage: "What's the total with tax?", example: "Is tax included in this price?", exampleCN: "这个价格含税吗？", related: ["tip", "receipt"]),
-                .init(display: "Split", english: "split the bill", phonetic: "/splɪt ðə bɪl/", meaning: "AA 制平分账单", tip: "separate checks 分开结", example: "Can we split the bill, please?", exampleCN: "我们可以 AA 结账吗？", related: ["on me"])
+                .init(display: "Split", english: "split the bill", phonetic: "/splɪt ðə bɪl/", meaning: "AA 制平分账单", tip: "separate checks 分开结", usage: "聚餐结账常用，AA 平分或分开结。", example: "Can we split the bill, please?", exampleCN: "我们可以 AA 结账吗？", related: ["on me"])
+
             ]
         ),
 

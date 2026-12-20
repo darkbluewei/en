@@ -30,16 +30,16 @@ jobs:
           chmod +x Scripts/package_app.sh
           ./Scripts/package_app.sh
 
-      - name: Upload SpeakFlow.dmg
-        uses: actions/upload-artifact@v4
-        with:
-          name: SpeakFlow-macOS-arm64-dmg
-          path: dist/SpeakFlow.dmg
-          if-no-files-found: error
-
       - name: Upload SpeakFlow.app.zip
         uses: actions/upload-artifact@v4
         with:
-          name: SpeakFlow-macOS-arm64-app
+          name: SpeakFlow-v2-macOS-arm64-app
           path: dist/SpeakFlow-macOS-arm64.zip
+          if-no-files-found: error
+
+      - name: Upload SpeakFlow.dmg
+        uses: actions/upload-artifact@v4
+        with:
+          name: SpeakFlow-v2-macOS-arm64-dmg
+          path: dist/SpeakFlow.dmg
           if-no-files-found: error

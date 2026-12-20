@@ -229,7 +229,7 @@ enum AppTab: String, CaseIterable, Identifiable {
         case .study: return "rectangle.stack.fill"
         case .shadowing: return "waveform.badge.mic"
         case .games: return "gamecontroller.fill"
-        case .aiTutor: return "sparkles.bubble.fill"
+        case .aiTutor: return "sparkles"
         case .wordBank: return "books.vertical.fill"
         case .stats: return "chart.bar.fill"
         case .settings: return "gearshape.fill"

@@ -96,9 +96,25 @@ struct ScenarioView: View {
                         .sfHoverCard(cornerRadius: 14, tint: .teal)
                     }
                 }
+                    let related = store.relatedWords(for: dialogue)
+                    if !related.isEmpty {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text("本场景出现的词库词条（点击跳转到词典详解）").font(.headline)
+                            FlowChipsLayout(spacing: 8) {
+                                ForEach(related) { rw in
+                                    Button { store.openWordInDictionary(rw) } label: {
+                                        Label("\(rw.word) · \(rw.meaning)", systemImage: "books.vertical")
+                                    }.sfGlassButton(prominent: false).controlSize(.small)
+                                }
+                            }
+                        }
+                        .padding(16)
+                        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14))
+                    }
                 .padding(24)
             }
             .scrollContentBackground(.hidden)
         }
+        .onAppear { if let t = store.targetScenarioID { selectedID = t; store.targetScenarioID = nil } }
     }
 }

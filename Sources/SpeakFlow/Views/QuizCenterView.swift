@@ -5,7 +5,8 @@ struct QuizCenterView: View {
     @EnvironmentObject private var speech: SpeechService
 
     enum QuizMode: String, CaseIterable, Identifiable {
-        case mixed = "综合测验"
+        case wordBankDynamic = "词库动态刷题"
+        case mixed = "固定精选测验"
         case choice = "选择题"
         case fill = "填空题"
         case judge = "判断题"
@@ -13,7 +14,7 @@ struct QuizCenterView: View {
         var id: String { rawValue }
     }
 
-    @State private var mode: QuizMode = .mixed
+    @State private var mode: QuizMode = .wordBankDynamic
     @State private var sessionQuestions: [QuizQuestion] = []
     @State private var currentIndex = 0
     @State private var selectedOption: String? = nil
@@ -30,15 +31,18 @@ struct QuizCenterView: View {
             HStack {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("综合练习中心").font(.largeTitle.bold())
-                    Text("题库共 \(QuizData.allQuestions.count) 题 · 点击任意英文句子或选项均可听读").foregroundStyle(.secondary)
+                    Text(mode == .wordBankDynamic
+                         ? "实时从你的 \(store.words.count) 个词库中随机生成选择、填空与判断题"
+                         : "固定题库共 \(QuizData.allQuestions.count) 题 · 点击英文即可朗读")
+                        .foregroundStyle(.secondary)
                 }
                 Spacer()
-                Picker("题型", selection: $mode) {
+                Picker("模式", selection: $mode) {
                     ForEach(QuizMode.allCases) { m in Text(m.rawValue).tag(m) }
                 }
-                .frame(width: 170)
+                .frame(width: 180)
                 .onChange(of: mode) { startSession() }
-                Button("重新出题") { startSession() }.sfGlassButton(prominent: false)
+                Button("换一批新题") { startSession() }.sfGlassButton(prominent: false)
             }
             .padding(.horizontal, 28).padding(.top, 20)
 
@@ -65,9 +69,9 @@ struct QuizCenterView: View {
                         Text("第 \(currentIndex + 1) / \(sessionQuestions.count) 题").font(.caption.monospacedDigit()).foregroundStyle(.secondary)
                     }
                     Text(q.prompt).font(.title2.bold())
-                    if let audio = q.audioText, selectedOption != nil {
+                    if let audio = q.audioText {
                         Button { speech.speak(audio, accent: store.aiConfig.preferredAccent, rate: store.aiConfig.speechRate) } label: {
-                            Label("朗读正确句子：\(audio)", systemImage: "speaker.wave.2.fill")
+                            Label("朗读提示发音", systemImage: "speaker.wave.2.fill")
                         }.sfGlassButton(prominent: false).controlSize(.small)
                     }
                     VStack(spacing: 10) {
@@ -118,15 +122,21 @@ struct QuizCenterView: View {
     }
 
     private func startSession() {
-        let base: [QuizQuestion]
         switch mode {
-        case .mixed: base = QuizData.allQuestions.shuffled()
-        case .choice: base = QuizData.allQuestions.filter { $0.type == .multipleChoice }.shuffled()
-        case .fill: base = QuizData.allQuestions.filter { $0.type == .fillBlank }.shuffled()
-        case .judge: base = QuizData.allQuestions.filter { $0.type == .trueFalse }.shuffled()
-        case .wrong: base = QuizData.allQuestions.filter { store.wrongQuestionIDs.contains($0.id) }
+        case .wordBankDynamic:
+            sessionQuestions = store.generateDynamicQuiz(count: 10)
+        case .mixed:
+            sessionQuestions = Array(QuizData.allQuestions.shuffled().prefix(10))
+        case .choice:
+            sessionQuestions = Array(QuizData.allQuestions.filter { $0.type == .multipleChoice }.shuffled().prefix(10))
+        case .fill:
+            sessionQuestions = Array(QuizData.allQuestions.filter { $0.type == .fillBlank }.shuffled().prefix(10))
+        case .judge:
+            sessionQuestions = Array(QuizData.allQuestions.filter { $0.type == .trueFalse }.shuffled().prefix(10))
+        case .wrong:
+            let staticWrong = QuizData.allQuestions.filter { store.wrongQuestionIDs.contains($0.id) }
+            sessionQuestions = staticWrong
         }
-        sessionQuestions = Array(base.prefix(10))
         currentIndex = 0; selectedOption = nil; sessionCorrect = 0; isFinished = false
     }
 
@@ -134,9 +144,7 @@ struct QuizCenterView: View {
         selectedOption = option
         let correct = (option == q.correctAnswer)
         if correct { sessionCorrect += 1 }
-        if let audio = q.audioText {
-            speech.speak(audio, accent: store.aiConfig.preferredAccent, rate: store.aiConfig.speechRate)
-        }
+        if let audio = q.audioText { speech.speak(audio, accent: store.aiConfig.preferredAccent, rate: store.aiConfig.speechRate) }
         store.recordQuizAnswer(questionID: q.id, isCorrect: correct)
     }
 

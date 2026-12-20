@@ -107,6 +107,7 @@ struct FoundationView: View {
             }
             .scrollContentBackground(.hidden)
         }
+        .onAppear { if let t = store.targetFoundationTopicID { selectedTopicID = t; store.targetFoundationTopicID = nil } }
         .sheet(item: $detailEntry) { entry in
             VStack(alignment: .leading, spacing: 16) {
                 HStack {
@@ -140,6 +141,14 @@ struct FoundationView: View {
                             ForEach(entry.related, id: \.self) { r in SpeakableChip(text: r, tint: .purple) }
                         }.padding(4)
                     }
+                }
+                if let matched = store.matchingWord(for: entry.english) {
+                    Button {
+                        detailEntry = nil
+                        store.openWordInDictionary(matched)
+                    } label: {
+                        Label("在词典词库中打开「\(matched.word)」完整详解", systemImage: "books.vertical.fill")
+                    }.sfGlassButton(prominent: true)
                 }
                 Text("提示：\(entry.tip)").font(.caption).foregroundStyle(.secondary)
                 Spacer()

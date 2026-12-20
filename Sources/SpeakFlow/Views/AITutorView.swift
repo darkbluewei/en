@@ -34,7 +34,7 @@ struct AITutorView: View {
                     LazyVStack(alignment: .leading, spacing: 14) {
                         if messages.isEmpty {
                             VStack(spacing: 10) {
-                                Image(systemName: "sparkles.bubble.fill").font(.system(size: 44)).foregroundStyle(Color.accentColor.opacity(0.6))
+                                Image(systemName: "sparkles").font(.system(size: 44)).foregroundStyle(Color.accentColor.opacity(0.6))
                                 Text("选择右上角情景，开始英语自由对话").font(.headline)
                                 Text("支持打字或语音输入，AI 会给出回复和中文【表达建议】。").font(.subheadline).foregroundStyle(.secondary)
                             }.frame(maxWidth: .infinity).padding(.top, 80)

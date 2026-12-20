@@ -252,6 +252,35 @@ struct WordDetailView: View {
                         }
                     }
                 }
+
+                // Cross-module links (connect Dictionary <-> Shadowing / Foundation / Grammar / Scenario / AI Tutor!)
+                DetailSectionBox(title: "跨模块联动学习", icon: "link.circle.fill", tint: .purple) {
+                    FlowChipsLayout(spacing: 10) {
+                        Button { store.openWordInShadowing(liveWord) } label: {
+                            Label("去口语跟读练这词", systemImage: "waveform.badge.mic")
+                        }.sfGlassButton(prominent: false)
+
+                        Button { store.askAITutor(about: liveWord) } label: {
+                            Label("让 AI 私教用这词编对话", systemImage: "sparkles")
+                        }.sfGlassButton(prominent: false)
+
+                        if let topic = store.relatedFoundationTopic(for: liveWord) {
+                            Button { store.openFoundation(topicID: topic.id) } label: {
+                                Label("基础课：\(topic.title)", systemImage: "textformat.123")
+                            }.sfGlassButton(prominent: false)
+                        }
+                        if let g = store.relatedGrammarLesson(for: liveWord) {
+                            Button { store.openGrammar(lessonID: g.id) } label: {
+                                Label("语法课：\(g.title)", systemImage: "text.book.closed.fill")
+                            }.sfGlassButton(prominent: false)
+                        }
+                        if let s = store.relatedScenario(for: liveWord) {
+                            Button { store.openScenario(scenarioID: s.id) } label: {
+                                Label("场景：\(s.title)", systemImage: "person.2.wave.2.fill")
+                            }.sfGlassButton(prominent: false)
+                        }
+                    }
+                }
             }
             .padding(22)
         }

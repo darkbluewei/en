@@ -131,6 +131,8 @@ struct WordBankView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
+        .onAppear { if let t = store.targetWordID { selectedWordID = t; store.targetWordID = nil } }
+        .onChange(of: store.targetWordID) { if let t = store.targetWordID { selectedWordID = t; store.targetWordID = nil } }
         .sheet(isPresented: $showingAddSheet) {
             AddWordSheet { newItem in
                 store.addWord(newItem)

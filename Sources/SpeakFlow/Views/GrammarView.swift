@@ -103,5 +103,6 @@ struct GrammarView: View {
             }
             .scrollContentBackground(.hidden)
         }
+        .onAppear { if let t = store.targetGrammarLessonID { selectedID = t; store.targetGrammarLessonID = nil } }
     }
 }

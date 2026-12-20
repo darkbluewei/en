@@ -139,7 +139,7 @@ struct SidebarMenuRow: View {
 
             Text(tab.rawValue)
                 .font(.system(size: 13, weight: isSelected ? .semibold : .regular))
-                .foregroundStyle(isSelected ? .primary : (isHovered ? .primary : .primary.opacity(0.88)))
+               .foregroundStyle(isSelected || isHovered ? Color.primary : Color.primary.opacity(0.88))
 
             Spacer()
 

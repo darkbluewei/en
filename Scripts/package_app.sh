@@ -3,8 +3,8 @@ set -euo pipefail
 
 APP_NAME="SpeakFlow"
 BUNDLE_ID="com.speakflow.macos"
-VERSION="1.0.0"
-BUILD_NUMBER="1"
+VERSION="2.0.0"
+BUILD_NUMBER="2"
 
 BIN_PATH=".build/arm64-apple-macosx/release/${APP_NAME}"
 if [ ! -f "$BIN_PATH" ]; then
@@ -44,7 +44,7 @@ cat > "${CONTENTS_DIR}/Info.plist" <<EOF
     <key>CFBundleName</key>
     <string>${APP_NAME}</string>
     <key>CFBundleDisplayName</key>
-    <string>${APP_NAME} 口语私教</string>
+    <string>${APP_NAME} 初学者口语学院</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
@@ -52,7 +52,7 @@ cat > "${CONTENTS_DIR}/Info.plist" <<EOF
     <key>CFBundleVersion</key>
     <string>${BUILD_NUMBER}</string>
     <key>LSMinimumSystemVersion</key>
-    <string>15.0</string>
+    <string>14.0</string>
     <key>NSHighResolutionCapable</key>
     <true/>
     <key>NSPrincipalClass</key>
@@ -65,13 +65,8 @@ cat > "${CONTENTS_DIR}/Info.plist" <<EOF
 </plist>
 EOF
 
-# Ad-hoc code sign (no paid Apple Developer account needed)
 codesign --force --deep --sign - "$APP_BUNDLE"
-
-# Create ZIP archive
 ditto -c -k --keepParent "$APP_BUNDLE" "${DIST_DIR}/${APP_NAME}-macOS-arm64.zip"
-
-# Create DMG image
 hdiutil create -volname "$APP_NAME" -srcfolder "$APP_BUNDLE" -ov -format UDZO "${DIST_DIR}/${APP_NAME}.dmg"
 
 echo "Done! Artifacts created in ${DIST_DIR}/"

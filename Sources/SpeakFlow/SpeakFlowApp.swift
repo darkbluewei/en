@@ -15,13 +15,13 @@ struct SpeakFlowApp: App {
             ContentView()
                 .environmentObject(store)
                 .environmentObject(speech)
-                .frame(minWidth: 960, minHeight: 640)
+                .frame(minWidth: 1020, minHeight: 680)
                 .onAppear {
                     NSApplication.shared.activate(ignoringOtherApps: true)
                 }
         }
         .windowStyle(.automatic)
-        .defaultSize(width: 1120, height: 740)
+        .defaultSize(width: 1180, height: 780)
         .commands {
             SidebarCommands()
         }

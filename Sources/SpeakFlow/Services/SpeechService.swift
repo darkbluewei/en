@@ -22,12 +22,8 @@ final class SpeechService: NSObject, ObservableObject {
         synthesizer.delegate = self
     }
 
-    // MARK: - Text to Speech
-
-    func speak(_ text: String, accent: String = "en-US", rate: Double = 0.48) {
-        if synthesizer.isSpeaking {
-            synthesizer.stopSpeaking(at: .immediate)
-        }
+    func speak(_ text: String, accent: String = "en-US", rate: Double = 0.46) {
+        if synthesizer.isSpeaking { synthesizer.stopSpeaking(at: .immediate) }
         let utterance = AVSpeechUtterance(string: text)
         utterance.voice = AVSpeechSynthesisVoice(language: accent) ?? AVSpeechSynthesisVoice(language: "en-US")
         utterance.rate = Float(rate)
@@ -39,16 +35,6 @@ final class SpeechService: NSObject, ObservableObject {
     func stopSpeaking() {
         synthesizer.stopSpeaking(at: .immediate)
         isSpeaking = false
-    }
-
-    // MARK: - Speech Recognition
-
-    func toggleRecording(accent: String = "en-US", targetText: String? = nil) {
-        if isRecording {
-            stopRecording(targetText: targetText)
-        } else {
-            startRecording(accent: accent)
-        }
     }
 
     func startRecording(accent: String = "en-US") {
@@ -76,7 +62,7 @@ final class SpeechService: NSObject, ObservableObject {
         recognitionTask = nil
 
         guard let recognizer = SFSpeechRecognizer(locale: activeLocale), recognizer.isAvailable else {
-            statusMessage = "当前系统语音识别暂不可用，请确认网络连接或系统语音包。"
+            statusMessage = "当前系统语音识别暂不可用，请确认网络或系统语音包。"
             return
         }
 
@@ -109,9 +95,7 @@ final class SpeechService: NSObject, ObservableObject {
                     self.recognizedText = result.bestTranscription.formattedString
                 }
                 if error != nil || (result?.isFinal == true) {
-                    if self.isRecording {
-                        self.cleanupAudio()
-                    }
+                    if self.isRecording { self.cleanupAudio() }
                 }
             }
         }
@@ -130,9 +114,7 @@ final class SpeechService: NSObject, ObservableObject {
     }
 
     private func cleanupAudio() {
-        if audioEngine.isRunning {
-            audioEngine.stop()
-        }
+        if audioEngine.isRunning { audioEngine.stop() }
         audioEngine.inputNode.removeTap(onBus: 0)
         recognitionRequest?.endAudio()
         recognitionRequest = nil
@@ -140,8 +122,6 @@ final class SpeechService: NSObject, ObservableObject {
         recognitionTask = nil
         isRecording = false
     }
-
-    // MARK: - Word-level Evaluation
 
     static func normalizeTokens(_ text: String) -> [String] {
         let lower = text.lowercased()
@@ -157,7 +137,6 @@ final class SpeechService: NSObject, ObservableObject {
             return (expected.map { WordDiffToken(text: $0, status: .missed) }, 0)
         }
 
-        // Order-aware greedy matching within a small lookahead window
         var tokens: [WordDiffToken] = []
         var actualIndex = 0
         var matchedCount = 0
@@ -173,7 +152,6 @@ final class SpeechService: NSObject, ObservableObject {
                     }
                 }
             }
-
             if let idx = foundIdx {
                 matchedCount += 1
                 tokens.append(WordDiffToken(text: word, status: .matched))
@@ -182,22 +160,15 @@ final class SpeechService: NSObject, ObservableObject {
                 tokens.append(WordDiffToken(text: word, status: .missed))
             }
         }
-
-        let score = Int(round((Double(matchedCount) / Double(expected.count)) * 100.0))
-        return (tokens, score)
+        return (tokens, Int(round((Double(matchedCount) / Double(expected.count)) * 100.0)))
     }
 }
 
 extension SpeechService: AVSpeechSynthesizerDelegate {
     nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
-        Task { @MainActor in
-            self.isSpeaking = false
-        }
+        Task { @MainActor in self.isSpeaking = false }
     }
-
     nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) {
-        Task { @MainActor in
-            self.isSpeaking = false
-        }
+        Task { @MainActor in self.isSpeaking = false }
     }
 }

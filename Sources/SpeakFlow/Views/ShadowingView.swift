@@ -8,9 +8,7 @@ struct ShadowingView: View {
     @State private var practiceSentenceMode = true
 
     private var selectedWord: WordItem? {
-        if let id = selectedWordId, let match = store.words.first(where: { $0.id == id }) {
-            return match
-        }
+        if let id = selectedWordId, let match = store.words.first(where: { $0.id == id }) { return match }
         return store.words.first
     }
 
@@ -21,23 +19,16 @@ struct ShadowingView: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            // Left word selector list
             List(store.words, selection: $selectedWordId) { item in
-                VStack(alignment: .leading, spacing: 3) {
-                    HStack {
-                        Text(item.word)
-                            .font(.headline)
-                        Spacer()
-                        if let score = item.lastScore {
-                            Text("\(score)%")
-                                .font(.caption2.weight(.semibold))
-                                .foregroundStyle(score >= 80 ? .green : .orange)
-                        }
+                HStack {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(item.word).font(.headline)
+                        Text(item.meaning).font(.caption).foregroundStyle(.secondary).lineLimit(1)
                     }
-                    Text(item.meaning)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
+                    Spacer()
+                    if let s = item.lastScore {
+                        Text("\(s)%").font(.caption2.weight(.semibold)).foregroundStyle(s >= 80 ? .green : .orange)
+                    }
                 }
                 .padding(.vertical, 3)
             }
@@ -45,15 +36,11 @@ struct ShadowingView: View {
 
             Divider()
 
-            // Right practice studio
-            VStack(spacing: 22) {
+            VStack(spacing: 20) {
                 HStack {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("口语跟读打分")
-                            .font(.largeTitle.bold())
-                        Text("听原生示范，然后对着麦克风跟读，自动逐词对比")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
+                        Text("口语跟读打分").font(.largeTitle.bold())
+                        Text("听示范 → 录音跟读 → 逐词高亮对比打分").font(.subheadline).foregroundStyle(.secondary)
                     }
                     Spacer()
                     Picker("模式", selection: $practiceSentenceMode) {
@@ -65,39 +52,22 @@ struct ShadowingView: View {
                 }
 
                 if let word = selectedWord {
-                    VStack(spacing: 14) {
+                    VStack(spacing: 12) {
                         Text(targetText)
                             .font(.system(size: practiceSentenceMode ? 24 : 36, weight: .bold, design: .rounded))
                             .multilineTextAlignment(.center)
-                            .padding(.horizontal)
-
                         Text(practiceSentenceMode ? word.exampleTranslation : "\(word.phonetic) · \(word.meaning)")
-                            .font(.body)
                             .foregroundStyle(.secondary)
-
-                        if !word.spokenTip.isEmpty {
-                            Text("发音提示：\(word.spokenTip)")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                                .padding(.horizontal, 12)
-                                .padding(.vertical, 6)
-                                .background(Color.secondary.opacity(0.08), in: Capsule())
-                        }
                     }
                     .padding(28)
                     .frame(maxWidth: .infinity)
                     .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 18))
 
-                    // Controls
-                    HStack(spacing: 18) {
+                    HStack(spacing: 16) {
                         Button {
                             speech.speak(targetText, accent: store.aiConfig.preferredAccent, rate: store.aiConfig.speechRate)
-                        } label: {
-                            Label("听示范", systemImage: "speaker.wave.2.fill")
-                                .frame(minWidth: 110)
-                        }
-                        .buttonStyle(.bordered)
-                        .controlSize(.large)
+                        } label: { Label("听示范", systemImage: "speaker.wave.2.fill").frame(minWidth: 110) }
+                        .buttonStyle(.bordered).controlSize(.large)
 
                         Button {
                             if speech.isRecording {
@@ -109,11 +79,9 @@ struct ShadowingView: View {
                                 speech.startRecording(accent: store.aiConfig.preferredAccent)
                             }
                         } label: {
-                            Label(
-                                speech.isRecording ? "停止并评分" : "开始跟读",
-                                systemImage: speech.isRecording ? "stop.circle.fill" : "mic.fill"
-                            )
-                            .frame(minWidth: 140)
+                            Label(speech.isRecording ? "停止并评分" : "开始跟读",
+                                  systemImage: speech.isRecording ? "stop.circle.fill" : "mic.fill")
+                                .frame(minWidth: 140)
                         }
                         .buttonStyle(.borderedProminent)
                         .tint(speech.isRecording ? .red : .accentColor)
@@ -121,109 +89,44 @@ struct ShadowingView: View {
                     }
 
                     if !speech.statusMessage.isEmpty {
-                        Text(speech.statusMessage)
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
+                        Text(speech.statusMessage).foregroundStyle(.secondary)
                     }
 
-                    // Live transcript & diff result
-                    VStack(alignment: .leading, spacing: 12) {
+                    VStack(alignment: .leading, spacing: 10) {
                         HStack {
-                            Text("识别结果")
-                                .font(.headline)
+                            Text("识别结果与逐词对比").font(.headline)
                             Spacer()
-                            if let score = speech.lastScore {
-                                Text("匹配度：\(score)%")
+                            if let s = speech.lastScore {
+                                Text("匹配度：\(s)%")
                                     .font(.headline)
-                                    .foregroundStyle(score >= 80 ? .green : (score >= 50 ? .orange : .red))
+                                    .foregroundStyle(s >= 80 ? .green : .orange)
                             }
                         }
-
                         if !speech.recognizedText.isEmpty {
-                            Text(speech.recognizedText)
-                                .font(.body)
-                                .padding(10)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .background(Color.secondary.opacity(0.06), in: RoundedRectangle(cornerRadius: 10))
-                        } else {
-                            Text("点击「开始跟读」后对着麦克风朗读目标内容。")
-                                .font(.subheadline)
-                                .foregroundStyle(.secondary)
+                            Text(speech.recognizedText).padding(8).frame(maxWidth: .infinity, alignment: .leading)
+                                .background(Color.secondary.opacity(0.06), in: RoundedRectangle(cornerRadius: 8))
                         }
-
                         if !speech.diffTokens.isEmpty {
-                            Text("逐词对比（绿色=识别正确，红色=漏读或偏差）")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-
-                            FlowLayout(spacing: 8) {
+                            FlowChipsLayout(spacing: 8) {
                                 ForEach(speech.diffTokens) { token in
                                     Text(token.text)
                                         .font(.callout.weight(.medium))
                                         .padding(.horizontal, 10)
                                         .padding(.vertical, 5)
-                                        .background(
-                                            token.status == .matched
-                                                ? Color.green.opacity(0.18)
-                                                : Color.red.opacity(0.18),
-                                            in: RoundedRectangle(cornerRadius: 8)
-                                        )
+                                        .background(token.status == .matched ? Color.green.opacity(0.18) : Color.red.opacity(0.18),
+                                                    in: RoundedRectangle(cornerRadius: 8))
                                         .foregroundStyle(token.status == .matched ? .green : .red)
                                 }
                             }
                         }
                     }
-                    .padding(20)
+                    .padding(18)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(Color.secondary.opacity(0.05), in: RoundedRectangle(cornerRadius: 16))
                 }
-
                 Spacer()
             }
             .padding(24)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-        }
-    }
-}
-
-// Simple wrapping layout for diff chips
-struct FlowLayout: Layout {
-    var spacing: CGFloat = 8
-
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let maxWidth = proposal.width ?? .infinity
-        var x: CGFloat = 0
-        var y: CGFloat = 0
-        var rowHeight: CGFloat = 0
-
-        for subview in subviews {
-            let size = subview.sizeThatFits(.unspecified)
-            if x + size.width > maxWidth && x > 0 {
-                x = 0
-                y += rowHeight + spacing
-                rowHeight = 0
-            }
-            x += size.width + spacing
-            rowHeight = max(rowHeight, size.height)
-        }
-        return CGSize(width: maxWidth, height: y + rowHeight)
-    }
-
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        var x = bounds.minX
-        var y = bounds.minY
-        var rowHeight: CGFloat = 0
-
-        for subview in subviews {
-            let size = subview.sizeThatFits(.unspecified)
-            if x + size.width > bounds.maxX && x > bounds.minX {
-                x = bounds.minX
-                y += rowHeight + spacing
-                rowHeight = 0
-            }
-            subview.place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(size))
-            x += size.width + spacing
-            rowHeight = max(rowHeight, size.height)
         }
     }
 }

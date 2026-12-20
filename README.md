@@ -1,41 +1,26 @@
-# SpeakFlow — macOS 原生英语口语与背单词应用（方案三：AI 私教增强版）
+# SpeakFlow v2.0 — macOS 原生初学者英语口语教学软件
 
-基于 **Swift + SwiftUI + Swift Package Manager** 构建，零第三方依赖，专为 **macOS 27 Golden Gate**（兼容 macOS 15+）设计。无需本地 Xcode，推送到 GitHub 即可由 GitHub Actions 自动编译为 `.app` 与 `.dmg`。
+从零基础词汇到语法、场景口语、综合练习与趣味小游戏的完整原生 macOS 学习应用，零第三方依赖，专为 **macOS 27 Golden Gate**（兼容 macOS 14+ / GitHub Actions `macos-latest`）打造。
 
-## 功能一览
+## 核心模块
 
-- **今日背词（间隔重复）**：闪卡翻转、美音/英音原生朗读与语速调节、简化 SM-2 记忆曲线（忘了 / 模糊 / 记住了）。
-- **口语跟读打分**：调用 macOS 原生 `AVAudioEngine` + `SFSpeechRecognizer`，逐词高亮匹配与偏差并计算准确度百分比。
-- **AI 口语私教**：支持任意 OpenAI 兼容接口（OpenAI、DeepSeek、OpenRouter、SiliconFlow 或本地 Ollama），内置 5 种口语情景对话、语法纠错润色，以及「用今日单词生成对话」。
-- **词库管理**：搜索筛选、手动增删、导入 CSV / JSON 词表、导出 JSON 备份。
-- **学习统计**：连续打卡天数、已掌握词数、今日待复习、跟读平均准确度。
+1. **学习首页（Dashboard）**：XP 经验值与等级、今日学习路线卡片、连续打卡与各模块进度一览。
+2. **基础课堂（Foundation）**：完整收录**基数词（0–1000）**、**序数词（1st–31st）**、**星期（Mon–Sun）**、**月份与四季**、**时间与日期表达**、**高频问候生存句**，点击即朗读，附音标与用法说明。
+3. **语法与用法（Grammar）**：6 节初学者核心语法课（`be 动词`、`一般现在时与三单`、`时间/地点介词 in/on/at`、`冠词 a/an/the`、`Wh- 特殊疑问句`、`情态动词 can/could/would`），含结构公式、易错对比与可点击朗读的例句。
+4. **场景对话（Scenarios）**：5 套生活高频情景剧本（初见打招呼、咖啡店点餐、问路与打车、酒店入住、职场简单沟通），支持逐句点读与**实时麦克风跟读打分**。
+5. **综合练习（Quiz Center）**：支持**选择题**、**填空题**、**判断题**与**错题本重练**，自动判分、评级、即时解析并奖励 XP。
+6. **趣味游戏乐园（Games Hub）**：
+   - **单词配对消消乐**：中英文配对消除，计时与连击加分。
+   - **句子拼装大师**：打乱的英文词块拼出正确口语句子，练语法与语序。
+   - **听力闪电战**：系统朗读英文，限速抢答正确含义，连击倍率计分。
+7. **今日背词（SM-2 记忆曲线）**、**口语跟读工作台**、**AI 口语私教（OpenAI/DeepSeek/Ollama）**、**词库管理（增删/导入 CSV/JSON/导出备份）**与**学习统计**。
 
-## 在 GitHub 上编译步骤
+## 更新到你的 GitHub 仓库并编译
 
-1. 在 GitHub 上新建一个仓库（Public 或 Private 均可）。
-2. 将本压缩包解压后的所有文件（**注意保留隐藏目录 `.github/workflows/build.yml`**）上传到仓库根目录并推送到 `main` 分支。
-3. 打开仓库的 **Actions** 标签页，等待 `Build SpeakFlow (macOS)` 任务完成（通常 1–2 分钟）。
-4. 在任务结果页面底部的 **Artifacts** 中下载 `SpeakFlow-macOS-arm64-dmg` 或 `SpeakFlow-macOS-arm64-app`。
-
-## 首次在 Mac 上打开（解除未签名提示）
-
-GitHub Actions 编译出的应用采用临时签名（ad-hoc signing），首次打开如遇「无法验证开发者」提示：
-
-1. 将 `SpeakFlow.app` 拖入「应用程序（Applications）」文件夹。
-2. 打开「终端（Terminal）」，执行一次：
+1. 解压 `SpeakFlow-v2-macOS.zip`。
+2. 把里面的 `Package.swift`、`Sources`、`Scripts`、`README.md`（以及隐藏目录 `.github/workflows/build.yml`）覆盖上传到你的 GitHub 仓库并 **Commit changes**。
+3. 打开 **Actions** 页面，等待 `Build SpeakFlow (macOS)` 变绿后下载 `SpeakFlow-v2-macOS-arm64-app`（推荐，体积更小）或 `dmg`。
+4. 解压并拖入「应用程序」文件夹，首次打开如提示未签名，在终端执行一次：
    ```bash
    xattr -cr /Applications/SpeakFlow.app
    ```
-3. 双击即可正常打开，首次使用跟读时按提示允许**麦克风**与**语音识别**权限。
-
-## 关于 macOS 27 与 GitHub Actions 说明
-
-本工程使用 `platforms: [.macOS(.v15)]` 与 `swift-tools-version: 5.10`，这样既可以在当前 GitHub Actions 的 `macos-latest`（macOS 26 / Xcode 26.6）上稳定一次编译通过，也能在你的 **macOS 27 Golden Gate** 系统上原生流畅运行。未来 GitHub Actions 推出 `macos-27` 镜像后，将 `.github/workflows/build.yml` 中的 `runs-on: macos-latest` 改为 `macos-27` 即可自动切换最新 SDK。
-
-## 配置 AI 口语私教（可选）
-
-不填 API Key 也能 100% 离线使用背词、朗读、录音与跟读打分。如需开启 AI 对话：
-
-- 打开应用左侧「设置」页。
-- 一键选择预设（OpenAI / DeepSeek / 本地 Ollama），或手动填写兼容接口的 Base URL、Model 与 API Key。
-- 点击「测试连接」验证通过即可开始对话。

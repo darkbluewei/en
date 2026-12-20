@@ -3,15 +3,15 @@ import SwiftUI
 struct GrammarView: View {
     @EnvironmentObject private var store: DataStore
     @EnvironmentObject private var speech: SpeechService
-    @State private var selectedID: String = GrammarData.lessons.first?.id ?? ""
+    @State private var selectedID: String = ""
 
     private var lesson: GrammarLesson {
-        GrammarData.lessons.first { $0.id == selectedID } ?? GrammarData.lessons[0]
+        store.grammarLessons.first { $0.id == selectedID } ?? store.grammarLessons[0]
     }
 
     var body: some View {
         HStack(spacing: 0) {
-            List(GrammarData.lessons, selection: $selectedID) { item in
+            List(store.grammarLessons, selection: $selectedID) { item in
                 HStack {
                     VStack(alignment: .leading, spacing: 3) {
                         Text(item.title).font(.headline)
@@ -103,6 +103,6 @@ struct GrammarView: View {
             }
             .scrollContentBackground(.hidden)
         }
-        .onAppear { if let t = store.targetGrammarLessonID { selectedID = t; store.targetGrammarLessonID = nil } }
+        .onAppear { if let t = store.targetGrammarLessonID { selectedID = t; store.targetGrammarLessonID = nil } else if selectedID.isEmpty { selectedID = store.grammarLessons.first?.id ?? "" } }
     }
 }

@@ -16,9 +16,9 @@ struct ContentView: View {
             List(selection: selectionBinding) {
                 Section("系统学习") {
                     navLink(.dashboard)
-                    navLink(.foundation, badge: "\(store.stats.completedFoundationIDs.count)/\(FoundationData.topics.count)")
-                    navLink(.grammar, badge: "\(store.stats.completedGrammarIDs.count)/\(GrammarData.lessons.count)")
-                    navLink(.scenarios, badge: "\(store.stats.completedScenarioIDs.count)/\(ScenarioData.dialogues.count)")
+                    navLink(.foundation, badge: "\(store.stats.completedFoundationIDs.count)/\(store.foundationTopics.count)")
+                    navLink(.grammar, badge: "\(store.stats.completedGrammarIDs.count)/\(store.grammarLessons.count)")
+                    navLink(.scenarios, badge: "\(store.stats.completedScenarioIDs.count)/\(store.scenarioDialogues.count)")
                 }
                 Section("训练巩固") {
                     navLink(.wordBank, badge: "\(store.words.count)")

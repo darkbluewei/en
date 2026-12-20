@@ -4,16 +4,16 @@ struct FoundationView: View {
     @EnvironmentObject private var store: DataStore
     @EnvironmentObject private var speech: SpeechService
 
-    @State private var selectedTopicID: String = FoundationData.topics.first?.id ?? ""
+    @State private var selectedTopicID: String = ""
     @State private var detailEntry: FoundationEntry? = nil
 
     private var activeTopic: FoundationTopic {
-        FoundationData.topics.first { $0.id == selectedTopicID } ?? FoundationData.topics[0]
+        store.foundationTopics.first { $0.id == selectedTopicID } ?? store.foundationTopics[0]
     }
 
     var body: some View {
         HStack(spacing: 0) {
-            List(FoundationData.topics, selection: $selectedTopicID) { topic in
+            List(store.foundationTopics, selection: $selectedTopicID) { topic in
                 HStack {
                     Image(systemName: topic.icon)
                         .foregroundStyle(store.stats.completedFoundationIDs.contains(topic.id) ? Color.green : Color.accentColor)
@@ -107,7 +107,7 @@ struct FoundationView: View {
             }
             .scrollContentBackground(.hidden)
         }
-        .onAppear { if let t = store.targetFoundationTopicID { selectedTopicID = t; store.targetFoundationTopicID = nil } }
+        .onAppear { if let t = store.targetFoundationTopicID { selectedTopicID = t; store.targetFoundationTopicID = nil } else if selectedTopicID.isEmpty { selectedTopicID = store.foundationTopics.first?.id ?? "" } }
         .sheet(item: $detailEntry) { entry in
             VStack(alignment: .leading, spacing: 16) {
                 HStack {

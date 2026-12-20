@@ -18,9 +18,9 @@ struct StatsView: View {
                 HStack(alignment: .top, spacing: 16) {
                     VStack(alignment: .leading, spacing: 12) {
                         Text("课程学习进度").font(.headline)
-                        ProgressRow(title: "基础课堂", done: store.stats.completedFoundationIDs.count, total: FoundationData.topics.count)
-                        ProgressRow(title: "语法与用法", done: store.stats.completedGrammarIDs.count, total: GrammarData.lessons.count)
-                        ProgressRow(title: "场景对话", done: store.stats.completedScenarioIDs.count, total: ScenarioData.dialogues.count)
+                        ProgressRow(title: "基础课堂", done: store.stats.completedFoundationIDs.count, total: store.foundationTopics.count)
+                        ProgressRow(title: "语法与用法", done: store.stats.completedGrammarIDs.count, total: store.grammarLessons.count)
+                        ProgressRow(title: "场景对话", done: store.stats.completedScenarioIDs.count, total: store.scenarioDialogues.count)
                         ProgressRow(title: "已掌握词条", done: store.masteredCount, total: max(1, store.words.count))
                     }.padding(20).frame(maxWidth: .infinity, alignment: .leading).sfHoverCard(cornerRadius: 16, tint: .accentColor)
 

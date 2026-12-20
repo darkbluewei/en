@@ -3,11 +3,16 @@ import Foundation
 @MainActor
 final class DataStore: ObservableObject {
     @Published var words: [WordItem] = [] { didSet { saveWords() } }
+    @Published var foundationTopics: [FoundationTopic] = [] { didSet { saveFoundation() } }
+    @Published var grammarLessons: [GrammarLesson] = [] { didSet { saveGrammar() } }
+    @Published var scenarioDialogues: [ScenarioDialogue] = [] { didSet { saveScenarios() } }
+    @Published var quizQuestions: [QuizQuestion] = [] { didSet { saveQuizzes() } }
+
     @Published var stats: LearningStats = LearningStats() { didSet { saveStats() } }
     @Published var aiConfig: AIConfig = AIConfig() { didSet { saveConfig() } }
     @Published var wrongQuestionIDs: [String] = [] { didSet { saveWrongQuestions() } }
 
-    // Cross-module unified navigation state (Single Source of Truth)
+    // Cross-module unified navigation state
     @Published var activeTab: AppTab = .dashboard
     @Published var targetWordID: UUID? = nil
     @Published var targetFoundationTopicID: String? = nil
@@ -17,6 +22,10 @@ final class DataStore: ObservableObject {
 
     private let appSupportDir: URL
     private var wordsURL: URL { appSupportDir.appendingPathComponent("words_v3.json") }
+    private var foundationURL: URL { appSupportDir.appendingPathComponent("foundation_v4.json") }
+    private var grammarURL: URL { appSupportDir.appendingPathComponent("grammar_v4.json") }
+    private var scenariosURL: URL { appSupportDir.appendingPathComponent("scenarios_v4.json") }
+    private var quizzesURL: URL { appSupportDir.appendingPathComponent("quizzes_v4.json") }
     private var statsURL: URL { appSupportDir.appendingPathComponent("stats.json") }
     private var configURL: URL { appSupportDir.appendingPathComponent("config.json") }
     private var wrongURL: URL { appSupportDir.appendingPathComponent("wrong_questions.json") }
@@ -29,10 +38,7 @@ final class DataStore: ObservableObject {
         loadAll()
     }
 
-    var dueWords: [WordItem] {
-        words.filter { $0.isDue }.sorted { $0.nextReviewDate < $1.nextReviewDate }
-    }
-
+    var dueWords: [WordItem] { words.filter { $0.isDue }.sorted { $0.nextReviewDate < $1.nextReviewDate } }
     var masteredCount: Int { words.filter { $0.isMastered }.count }
     var bookmarkedCount: Int { words.filter { $0.isBookmarked }.count }
 
@@ -42,32 +48,95 @@ final class DataStore: ObservableObject {
         return words[dayIndex % words.count]
     }
 
+    // MARK: - Unified Dynamic Content Pack Import (Zero Recompile!)
+    func importContentPack(from url: URL) throws -> String {
+        let data = try Data(contentsOf: url)
+        let decoder = JSONDecoder()
+
+        // 1. Try unified ContentPack object
+        if let pack = try? decoder.decode(ContentPack.self, from: data),
+           (pack.foundation != nil || pack.grammar != nil || pack.scenarios != nil || pack.words != nil || pack.quizzes != nil) {
+            var summary: [String] = []
+            if let f = pack.foundation { let n = mergeFoundation(f); summary.append("基础课 \(n) 个") }
+            if let g = pack.grammar { let n = mergeGrammar(g); summary.append("语法课 \(n) 节") }
+            if let s = pack.scenarios { let n = mergeScenarios(s); summary.append("场景对话 \(n) 套") }
+            if let w = pack.words { let n = mergeWords(w); summary.append("词条 \(n) 条") }
+            if let q = pack.quizzes { let n = mergeQuizzes(q); summary.append("练习题 \(n) 道") }
+            return summary.isEmpty ? "未识别到新内容。" : "已导入/更新：" + summary.joined(separator: "、")
+        }
+
+        // 2. Try single-module arrays
+        if let f = try? decoder.decode([FoundationTopic].self, from: data), !f.isEmpty {
+            return "已导入/更新 \(mergeFoundation(f)) 个基础课堂主题。"
+        }
+        if let g = try? decoder.decode([GrammarLesson].self, from: data), !g.isEmpty {
+            return "已导入/更新 \(mergeGrammar(g)) 节语法课程。"
+        }
+        if let s = try? decoder.decode([ScenarioDialogue].self, from: data), !s.isEmpty {
+            return "已导入/更新 \(mergeScenarios(s)) 套场景对话。"
+        }
+        if let q = try? decoder.decode([QuizQuestion].self, from: data), !q.isEmpty {
+            return "已导入/更新 \(mergeQuizzes(q)) 道练习题。"
+        }
+        if let w = try? decoder.decode([WordItem].self, from: data), !w.isEmpty {
+            return "已导入 \(mergeWords(w)) 条新词条。"
+        }
+
+        throw NSError(domain: "SpeakFlow", code: 1, userInfo: [NSLocalizedDescriptionKey: "JSON 格式不匹配，请使用标准课程包或模块数组格式。"])
+    }
+
+    private func mergeFoundation(_ items: [FoundationTopic]) -> Int {
+        for item in items {
+            if let idx = foundationTopics.firstIndex(where: { $0.id == item.id }) { foundationTopics[idx] = item }
+            else { foundationTopics.append(item) }
+        }
+        return items.count
+    }
+
+    private func mergeGrammar(_ items: [GrammarLesson]) -> Int {
+        for item in items {
+            if let idx = grammarLessons.firstIndex(where: { $0.id == item.id }) { grammarLessons[idx] = item }
+            else { grammarLessons.append(item) }
+        }
+        return items.count
+    }
+
+    private func mergeScenarios(_ items: [ScenarioDialogue]) -> Int {
+        for item in items {
+            if let idx = scenarioDialogues.firstIndex(where: { $0.id == item.id }) { scenarioDialogues[idx] = item }
+            else { scenarioDialogues.append(item) }
+        }
+        return items.count
+    }
+
+    private func mergeQuizzes(_ items: [QuizQuestion]) -> Int {
+        for item in items {
+            if let idx = quizQuestions.firstIndex(where: { $0.id == item.id }) { quizQuestions[idx] = item }
+            else { quizQuestions.append(item) }
+        }
+        return items.count
+    }
+
+    private func mergeWords(_ items: [WordItem]) -> Int {
+        let existing = Set(words.map { $0.word.lowercased() })
+        let fresh = items.filter { !existing.contains($0.word.lowercased()) }
+        words.insert(contentsOf: fresh, at: 0)
+        return fresh.count
+    }
+
+    func resetBuiltInCurriculum() {
+        foundationTopics = FoundationData.topics
+        grammarLessons = GrammarData.lessons
+        scenarioDialogues = ScenarioData.dialogues
+        quizQuestions = QuizData.allQuestions
+    }
+
     // MARK: - Cross-Module Navigation Helpers
-    func openWordInDictionary(_ word: WordItem) {
-        targetWordID = word.id
-        activeTab = .wordBank
-    }
-
-    func openWordInShadowing(_ word: WordItem) {
-        targetWordID = word.id
-        activeTab = .shadowing
-    }
-
-    func openFoundation(topicID: String) {
-        targetFoundationTopicID = topicID
-        activeTab = .foundation
-    }
-
-    func openGrammar(lessonID: String) {
-        targetGrammarLessonID = lessonID
-        activeTab = .grammar
-    }
-
-    func openScenario(scenarioID: String) {
-        targetScenarioID = scenarioID
-        activeTab = .scenarios
-    }
-
+    func openWordInDictionary(_ word: WordItem) { targetWordID = word.id; activeTab = .wordBank }
+    func openWordInShadowing(_ word: WordItem) { targetWordID = word.id; activeTab = .shadowing }
+    func openFoundation(topicID: String) { targetFoundationTopicID = topicID; activeTab = .foundation }
+    func openGrammar(lessonID: String) { targetGrammarLessonID = lessonID; activeTab = .grammar }
+    func openScenario(scenarioID: String) { targetScenarioID = scenarioID; activeTab = .scenarios }
     func askAITutor(about word: WordItem) {
         aiPromptDraft = "请用「\(word.word)」（\(word.meaning)）帮我写一段 4 句日常英文对话，并逐句翻译和讲解用法。"
         activeTab = .aiTutor
@@ -89,7 +158,7 @@ final class DataStore: ObservableObject {
 
     func relatedFoundationTopic(for word: WordItem) -> FoundationTopic? {
         let w = word.word.lowercased()
-        for topic in FoundationData.topics {
+        for topic in foundationTopics {
             if topic.entries.contains(where: { $0.english.lowercased() == w || w.contains($0.english.lowercased()) }) {
                 return topic
             }
@@ -100,89 +169,68 @@ final class DataStore: ObservableObject {
     func relatedGrammarLesson(for word: WordItem) -> GrammarLesson? {
         let text = (word.word + " " + word.usage + " " + word.exampleSentence).lowercased()
         if text.contains("could") || text.contains("would") || word.register == .polite {
-            return GrammarData.lessons.first { $0.id == "modal-polite-requests" }
+            return grammarLessons.first { $0.id == "modal-polite-requests" }
         }
         if text.contains("monday") || text.contains("wednesday") || text.contains("february") || text.contains("o'clock") {
-            return GrammarData.lessons.first { $0.id == "prepositions-in-on-at" }
+            return grammarLessons.first { $0.id == "prepositions-in-on-at" }
         }
         if text.contains("yesterday") || text.contains("last night") {
-            return GrammarData.lessons.first { $0.id == "past-simple" }
+            return grammarLessons.first { $0.id == "past-simple" }
         }
         if text.contains("what ") || text.contains("where ") || text.contains("how ") {
-            return GrammarData.lessons.first { $0.id == "wh-questions" }
+            return grammarLessons.first { $0.id == "wh-questions" }
         }
-        return GrammarData.lessons.first
+        return grammarLessons.first
     }
 
     func relatedScenario(for word: WordItem) -> ScenarioDialogue? {
         let w = word.word.lowercased()
-        for d in ScenarioData.dialogues {
-            if d.lines.contains(where: { $0.english.lowercased().contains(w) }) {
-                return d
-            }
+        for d in scenarioDialogues {
+            if d.lines.contains(where: { $0.english.lowercased().contains(w) }) { return d }
         }
         switch word.category {
-        case .travel: return ScenarioData.dialogues.first { $0.id == "hotel-checkin" }
-        case .work: return ScenarioData.dialogues.first { $0.id == "work-standup" }
-        case .social: return ScenarioData.dialogues.first { $0.id == "greeting-intro" }
+        case .travel: return scenarioDialogues.first { $0.id == "hotel-checkin" }
+        case .work: return scenarioDialogues.first { $0.id == "work-standup" }
+        case .social: return scenarioDialogues.first { $0.id == "greeting-intro" }
         default: return nil
         }
     }
 
-    // MARK: - Dynamic Quiz Generator (pulls live from all 500+ words!)
+    // MARK: - Dynamic Quiz Generator
     func generateDynamicQuiz(count: Int = 10) -> [QuizQuestion] {
-        guard words.count >= 4 else { return Array(QuizData.allQuestions.shuffled().prefix(count)) }
+        guard words.count >= 4 else { return Array(quizQuestions.shuffled().prefix(count)) }
         let pool = Array(words.shuffled().prefix(count))
         var result: [QuizQuestion] = []
-
         for (idx, item) in pool.enumerated() {
             let mod = idx % 3
             if mod == 0 {
-                // Multiple Choice: word -> meaning
                 let distractors = words.filter { $0.id != item.id }.shuffled().prefix(3).map { $0.meaning }
-                let options = ([item.meaning] + distractors).shuffled()
                 result.append(QuizQuestion(
                     id: "dyn-mc-\(item.word.lowercased())",
-                    type: .multipleChoice,
-                    category: "词库·\(item.category.rawValue)",
-                    prompt: "「\(item.word)」最准确的中文意思是？",
-                    audioText: item.word,
-                    options: options,
-                    correctAnswer: item.meaning,
+                    type: .multipleChoice, category: "词库·\(item.category.rawValue)",
+                    prompt: "「\(item.word)」最准确的中文意思是？", audioText: item.word,
+                    options: ([item.meaning] + distractors).shuffled(), correctAnswer: item.meaning,
                     explanation: "\(item.phoneticUS) · \(item.detailedExplanation.isEmpty ? item.usage : item.detailedExplanation)"
                 ))
             } else if mod == 1 && !item.exampleSentence.isEmpty && item.exampleSentence.lowercased().contains(item.word.lowercased()) {
-                // Fill-in-the-blank from real example sentence
                 let masked = item.exampleSentence.replacingOccurrences(of: item.word, with: "___", options: .caseInsensitive)
                 let distractors = words.filter { $0.id != item.id }.shuffled().prefix(3).map { $0.word }
-                let options = ([item.word] + distractors).shuffled()
                 result.append(QuizQuestion(
                     id: "dyn-fb-\(item.word.lowercased())",
-                    type: .fillBlank,
-                    category: "词库填空·\(item.category.rawValue)",
+                    type: .fillBlank, category: "词库填空·\(item.category.rawValue)",
                     prompt: "根据句意选择最合适的词/短语：\(masked)\n（\(item.exampleTranslation)）",
                     audioText: item.exampleSentence,
-                    options: options,
-                    correctAnswer: item.word,
+                    options: ([item.word] + distractors).shuffled(), correctAnswer: item.word,
                     explanation: "正确句子：\(item.exampleSentence)。\(item.usage)"
                 ))
             } else {
-                // True / False meaning verification
                 let isActuallyTrue = Bool.random()
-                let shownMeaning: String
-                if isActuallyTrue {
-                    shownMeaning = item.meaning
-                } else {
-                    shownMeaning = words.first { $0.id != item.id && $0.meaning != item.meaning }?.meaning ?? "完全不知道"
-                }
+                let shownMeaning = isActuallyTrue ? item.meaning : (words.first { $0.id != item.id && $0.meaning != item.meaning }?.meaning ?? "完全不知道")
                 result.append(QuizQuestion(
                     id: "dyn-tf-\(item.word.lowercased())",
-                    type: .trueFalse,
-                    category: "词库判断·\(item.category.rawValue)",
-                    prompt: "判断对错：「\(item.word)」的意思是「\(shownMeaning)」吗？",
-                    audioText: item.word,
-                    options: ["正确", "错误"],
-                    correctAnswer: isActuallyTrue ? "正确" : "错误",
+                    type: .trueFalse, category: "词库判断·\(item.category.rawValue)",
+                    prompt: "判断对错：「\(item.word)」的意思是「\(shownMeaning)」吗？", audioText: item.word,
+                    options: ["正确", "错误"], correctAnswer: isActuallyTrue ? "正确" : "错误",
                     explanation: "「\(item.word)」的正确意思是「\(item.meaning)」。\(item.spokenTip)"
                 ))
             }
@@ -194,9 +242,7 @@ final class DataStore: ObservableObject {
     enum ReviewQuality { case forgot, fuzzy, remembered }
 
     func toggleBookmark(_ word: WordItem) {
-        if let idx = words.firstIndex(where: { $0.id == word.id }) {
-            words[idx].isBookmarked.toggle()
-        }
+        if let idx = words.firstIndex(where: { $0.id == word.id }) { words[idx].isBookmarked.toggle() }
     }
 
     func reviewWord(_ word: WordItem, quality: ReviewQuality) {
@@ -220,9 +266,7 @@ final class DataStore: ObservableObject {
             item.nextReviewDate = Calendar.current.date(byAdding: .day, value: item.intervalDays, to: Date()) ?? Date()
             stats.addXP(10)
         }
-        words[idx] = item
-        stats.totalReviews += 1
-        stats.recordStudyActivity()
+        words[idx] = item; stats.totalReviews += 1; stats.recordStudyActivity()
     }
 
     func recordShadowingScore(for word: WordItem?, score: Int) {
@@ -243,13 +287,8 @@ final class DataStore: ObservableObject {
 
     func recordQuizAnswer(questionID: String, isCorrect: Bool) {
         stats.quizAnsweredCount += 1
-        if isCorrect {
-            stats.quizCorrectCount += 1; stats.addXP(10)
-            wrongQuestionIDs.removeAll { $0 == questionID }
-        } else {
-            if !wrongQuestionIDs.contains(questionID) { wrongQuestionIDs.append(questionID) }
-            stats.recordStudyActivity()
-        }
+        if isCorrect { stats.quizCorrectCount += 1; stats.addXP(10); wrongQuestionIDs.removeAll { $0 == questionID } }
+        else { if !wrongQuestionIDs.contains(questionID) { wrongQuestionIDs.append(questionID) }; stats.recordStudyActivity() }
     }
 
     func recordGameScore(game: String, score: Int) {
@@ -276,10 +315,7 @@ final class DataStore: ObservableObject {
         let data = try Data(contentsOf: url)
         if url.pathExtension.lowercased() == "json" {
             let decoded = try JSONDecoder().decode([WordItem].self, from: data)
-            let existing = Set(words.map { $0.word.lowercased() })
-            let fresh = decoded.filter { !existing.contains($0.word.lowercased()) }
-            words.insert(contentsOf: fresh, at: 0)
-            return fresh.count
+            return mergeWords(decoded)
         } else {
             guard let content = String(data: data, encoding: .utf8) else { return 0 }
             let lines = content.components(separatedBy: .newlines).filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
@@ -302,14 +338,21 @@ final class DataStore: ObservableObject {
     }
 
     private func loadAll() {
-        if let data = try? Data(contentsOf: wordsURL), let decoded = try? JSONDecoder().decode([WordItem].self, from: data), !decoded.isEmpty { words = decoded }
-        else { words = SampleWords.initial }
-        if let data = try? Data(contentsOf: statsURL), let decoded = try? JSONDecoder().decode(LearningStats.self, from: data) { stats = decoded }
-        if let data = try? Data(contentsOf: configURL), let decoded = try? JSONDecoder().decode(AIConfig.self, from: data) { aiConfig = decoded }
-        if let data = try? Data(contentsOf: wrongURL), let decoded = try? JSONDecoder().decode([String].self, from: data) { wrongQuestionIDs = decoded }
+        if let d = try? Data(contentsOf: wordsURL), let x = try? JSONDecoder().decode([WordItem].self, from: d), !x.isEmpty { words = x } else { words = SampleWords.initial }
+        if let d = try? Data(contentsOf: foundationURL), let x = try? JSONDecoder().decode([FoundationTopic].self, from: d), !x.isEmpty { foundationTopics = x } else { foundationTopics = FoundationData.topics }
+        if let d = try? Data(contentsOf: grammarURL), let x = try? JSONDecoder().decode([GrammarLesson].self, from: d), !x.isEmpty { grammarLessons = x } else { grammarLessons = GrammarData.lessons }
+        if let d = try? Data(contentsOf: scenariosURL), let x = try? JSONDecoder().decode([ScenarioDialogue].self, from: d), !x.isEmpty { scenarioDialogues = x } else { scenarioDialogues = ScenarioData.dialogues }
+        if let d = try? Data(contentsOf: quizzesURL), let x = try? JSONDecoder().decode([QuizQuestion].self, from: d), !x.isEmpty { quizQuestions = x } else { quizQuestions = QuizData.allQuestions }
+        if let d = try? Data(contentsOf: statsURL), let x = try? JSONDecoder().decode(LearningStats.self, from: d) { stats = x }
+        if let d = try? Data(contentsOf: configURL), let x = try? JSONDecoder().decode(AIConfig.self, from: d) { aiConfig = x }
+        if let d = try? Data(contentsOf: wrongURL), let x = try? JSONDecoder().decode([String].self, from: d) { wrongQuestionIDs = x }
     }
 
     private func saveWords() { guard !words.isEmpty, let d = try? JSONEncoder().encode(words) else { return }; try? d.write(to: wordsURL, options: .atomic) }
+    private func saveFoundation() { guard !foundationTopics.isEmpty, let d = try? JSONEncoder().encode(foundationTopics) else { return }; try? d.write(to: foundationURL, options: .atomic) }
+    private func saveGrammar() { guard !grammarLessons.isEmpty, let d = try? JSONEncoder().encode(grammarLessons) else { return }; try? d.write(to: grammarURL, options: .atomic) }
+    private func saveScenarios() { guard !scenarioDialogues.isEmpty, let d = try? JSONEncoder().encode(scenarioDialogues) else { return }; try? d.write(to: scenariosURL, options: .atomic) }
+    private func saveQuizzes() { guard !quizQuestions.isEmpty, let d = try? JSONEncoder().encode(quizQuestions) else { return }; try? d.write(to: quizzesURL, options: .atomic) }
     private func saveStats() { if let d = try? JSONEncoder().encode(stats) { try? d.write(to: statsURL, options: .atomic) } }
     private func saveConfig() { if let d = try? JSONEncoder().encode(aiConfig) { try? d.write(to: configURL, options: .atomic) } }
     private func saveWrongQuestions() { if let d = try? JSONEncoder().encode(wrongQuestionIDs) { try? d.write(to: wrongURL, options: .atomic) } }

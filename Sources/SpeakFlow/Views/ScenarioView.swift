@@ -3,16 +3,16 @@ import SwiftUI
 struct ScenarioView: View {
     @EnvironmentObject private var store: DataStore
     @EnvironmentObject private var speech: SpeechService
-    @State private var selectedID: String = ScenarioData.dialogues.first?.id ?? ""
+    @State private var selectedID: String = ""
     @State private var activeLineID: UUID? = nil
 
     private var dialogue: ScenarioDialogue {
-        ScenarioData.dialogues.first { $0.id == selectedID } ?? ScenarioData.dialogues[0]
+        store.scenarioDialogues.first { $0.id == selectedID } ?? store.scenarioDialogues[0]
     }
 
     var body: some View {
         HStack(spacing: 0) {
-            List(ScenarioData.dialogues, selection: $selectedID) { item in
+            List(store.scenarioDialogues, selection: $selectedID) { item in
                 HStack {
                     Image(systemName: item.icon)
                         .foregroundStyle(store.stats.completedScenarioIDs.contains(item.id) ? Color.green : Color.accentColor)
@@ -95,7 +95,6 @@ struct ScenarioView: View {
                         .padding(16)
                         .sfHoverCard(cornerRadius: 14, tint: .teal)
                     }
-
                     let related = store.relatedWords(for: dialogue)
                     if !related.isEmpty {
                         VStack(alignment: .leading, spacing: 8) {
@@ -111,11 +110,11 @@ struct ScenarioView: View {
                         .padding(16)
                         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14))
                     }
-                    }
+                }
                 .padding(24)
             }
             .scrollContentBackground(.hidden)
         }
-        .onAppear { if let t = store.targetScenarioID { selectedID = t; store.targetScenarioID = nil } }
+        .onAppear { if let t = store.targetScenarioID { selectedID = t; store.targetScenarioID = nil } else if selectedID.isEmpty { selectedID = store.scenarioDialogues.first?.id ?? "" } }
     }
 }

@@ -1,13 +1,51 @@
 import SwiftUI
+import AppKit
+import UniformTypeIdentifiers
 
 struct SettingsView: View {
     @EnvironmentObject private var store: DataStore
     @EnvironmentObject private var speech: SpeechService
     @State private var testing = false
     @State private var testStatus: String? = nil
+    @State private var importStatus: String? = nil
 
     var body: some View {
         Form {
+            Section("动态课程包管理（免编译导入新内容）") {
+                HStack(spacing: 12) {
+                    Text("基础课堂：\(store.foundationTopics.count)").font(.caption).foregroundStyle(.secondary)
+                    Text("语法：\(store.grammarLessons.count)").font(.caption).foregroundStyle(.secondary)
+                    Text("场景：\(store.scenarioDialogues.count)").font(.caption).foregroundStyle(.secondary)
+                    Text("词库：\(store.words.count)").font(.caption).foregroundStyle(.secondary)
+                    Text("题库：\(store.quizQuestions.count)").font(.caption).foregroundStyle(.secondary)
+                }
+
+                HStack {
+                    Button {
+                        importPack()
+                    } label: {
+                        Label("导入课程包 / 模块 JSON", systemImage: "square.and.arrow.down.fill")
+                    }
+                    .sfGlassButton(prominent: true)
+
+                    Button("恢复内置默认课程") {
+                        store.resetBuiltInCurriculum()
+                        importStatus = "已恢复内置默认课程（基础12/语法16/场景12）。"
+                    }
+                    .sfGlassButton(prominent: false)
+                }
+
+                if let msg = importStatus {
+                    Text(msg)
+                        .font(.caption)
+                        .foregroundStyle(msg.hasPrefix("失败") ? Color.red : Color.green)
+                }
+
+                Text("支持统一课程包 JSON（含 foundation / grammar / scenarios / words / quizzes），也支持直接导入单个模块的 JSON 数组。以后加内容再也不用重新编译！")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
+
             Section("语音朗读与口音") {
                 Picker("默认口音", selection: $store.aiConfig.preferredAccent) {
                     Text("美式英语 (en-US)").tag("en-US")
@@ -22,6 +60,7 @@ struct SettingsView: View {
                     speech.speak("Nice to meet you! Let's practice English together.", accent: store.aiConfig.preferredAccent, rate: store.aiConfig.speechRate)
                 }
             }
+
             Section("AI 口语私教接口（OpenAI 兼容，可选）") {
                 HStack {
                     Text("快捷预设：").foregroundStyle(.secondary)
@@ -38,12 +77,34 @@ struct SettingsView: View {
                     if let s = testStatus { Text(s).font(.caption).foregroundStyle(s.hasPrefix("成功") ? Color.green : Color.red) }
                 }
             }
+
             Section("数据存储说明") {
-                Text("v3.0 精编词条与进度保存在：~/Library/Application Support/SpeakFlow/words_v3.json").font(.caption).foregroundStyle(.secondary)
+                Text("所有动态课程、500+ 词库与学习进度保存在：~/Library/Application Support/SpeakFlow/")
+                    .font(.caption).foregroundStyle(.secondary)
             }
         }
-        .formStyle(.grouped).navigationTitle("设置").padding(12)
+        .formStyle(.grouped)
+        .navigationTitle("设置")
+        .padding(12)
     }
+
+    private func importPack() {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [.json]
+        panel.allowsMultipleSelection = true
+        if panel.runModal() == .OK {
+            var logs: [String] = []
+            for url in panel.urls {
+                do {
+                    logs.append(try store.importContentPack(from: url))
+                } catch {
+                    logs.append("失败（\(url.lastPathComponent)）：\(error.localizedDescription)")
+                }
+            }
+            importStatus = logs.joined(separator: " | ")
+        }
+    }
+
     private func runTest() async {
         testing = true; testStatus = nil; defer { testing = false }
         do { testStatus = "成功：\(try await AIService.testConnection(config: store.aiConfig))" }

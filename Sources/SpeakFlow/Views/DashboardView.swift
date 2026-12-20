@@ -76,9 +76,9 @@ struct DashboardView: View {
                     .font(.title3.bold())
 
                 LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())], spacing: 16) {
-                    DashCard(title: "1. 基础课堂", subtitle: "基数词、序数词、星期、月份四季、时间与救场句", progress: "\(store.stats.completedFoundationIDs.count)/\(FoundationData.topics.count) 已学", icon: "textformat.123", tint: .blue) { selectedTab = .foundation }
-                    DashCard(title: "2. 语法与用法", subtitle: "8 节核心课：be动词、三单、进行/过去时、介词与冠词", progress: "\(store.stats.completedGrammarIDs.count)/\(GrammarData.lessons.count) 课完成", icon: "text.book.closed.fill", tint: .indigo) { selectedTab = .grammar }
-                    DashCard(title: "3. 场景对话", subtitle: "6 套生活/职场剧本，逐句点读与麦克风跟读评分", progress: "\(store.stats.completedScenarioIDs.count)/\(ScenarioData.dialogues.count) 场景", icon: "person.2.wave.2.fill", tint: .teal) { selectedTab = .scenarios }
+                    DashCard(title: "1. 基础课堂", subtitle: "基数词、序数词、星期、月份四季、时间与救场句", progress: "\(store.stats.completedFoundationIDs.count)/\(store.foundationTopics.count) 已学", icon: "textformat.123", tint: .blue) { selectedTab = .foundation }
+                    DashCard(title: "2. 语法与用法", subtitle: "8 节核心课：be动词、三单、进行/过去时、介词与冠词", progress: "\(store.stats.completedGrammarIDs.count)/\(store.grammarLessons.count) 课完成", icon: "text.book.closed.fill", tint: .indigo) { selectedTab = .grammar }
+                    DashCard(title: "3. 场景对话", subtitle: "6 套生活/职场剧本，逐句点读与麦克风跟读评分", progress: "\(store.stats.completedScenarioIDs.count)/\(store.scenarioDialogues.count) 场景", icon: "person.2.wave.2.fill", tint: .teal) { selectedTab = .scenarios }
                     DashCard(title: "4. 词典级词库", subtitle: "分栏详解：用法、场景、多例句、近义与反义表达", progress: "共 \(store.words.count) 个精编词条", icon: "books.vertical.fill", tint: .purple) { selectedTab = .wordBank }
                     DashCard(title: "5. 综合练习中心", subtitle: "选择题 / 填空题 / 判断题 / 自动打分与错题本", progress: store.wrongQuestionIDs.isEmpty ? "无积压错题" : "\(store.wrongQuestionIDs.count) 道错题待练", icon: "checklist.checked", tint: .green) { selectedTab = .quiz }
                     DashCard(title: "6. 趣味游戏乐园", subtitle: "单词配对消消乐、句子拼装大师、听力闪电战", progress: "最高配对 \(store.stats.bestMatchScore) 分", icon: "gamecontroller.fill", tint: .orange) { selectedTab = .games }

@@ -33,7 +33,7 @@ struct QuizCenterView: View {
                     Text("综合练习中心").font(.largeTitle.bold())
                     Text(mode == .wordBankDynamic
                          ? "实时从你的 \(store.words.count) 个词库中随机生成选择、填空与判断题"
-                         : "固定题库共 \(QuizData.allQuestions.count) 题 · 点击英文即可朗读")
+                         : "固定题库共 \(store.quizQuestions.count) 题 · 点击英文即可朗读")
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
@@ -126,15 +126,15 @@ struct QuizCenterView: View {
         case .wordBankDynamic:
             sessionQuestions = store.generateDynamicQuiz(count: 10)
         case .mixed:
-            sessionQuestions = Array(QuizData.allQuestions.shuffled().prefix(10))
+            sessionQuestions = Array(store.quizQuestions.shuffled().prefix(10))
         case .choice:
-            sessionQuestions = Array(QuizData.allQuestions.filter { $0.type == .multipleChoice }.shuffled().prefix(10))
+            sessionQuestions = Array(store.quizQuestions.filter { $0.type == .multipleChoice }.shuffled().prefix(10))
         case .fill:
-            sessionQuestions = Array(QuizData.allQuestions.filter { $0.type == .fillBlank }.shuffled().prefix(10))
+            sessionQuestions = Array(store.quizQuestions.filter { $0.type == .fillBlank }.shuffled().prefix(10))
         case .judge:
-            sessionQuestions = Array(QuizData.allQuestions.filter { $0.type == .trueFalse }.shuffled().prefix(10))
+            sessionQuestions = Array(store.quizQuestions.filter { $0.type == .trueFalse }.shuffled().prefix(10))
         case .wrong:
-            let staticWrong = QuizData.allQuestions.filter { store.wrongQuestionIDs.contains($0.id) }
+            let staticWrong = store.quizQuestions.filter { store.wrongQuestionIDs.contains($0.id) }
             sessionQuestions = staticWrong
         }
         currentIndex = 0; selectedOption = nil; sessionCorrect = 0; isFinished = false

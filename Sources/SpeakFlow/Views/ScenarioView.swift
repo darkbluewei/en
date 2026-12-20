@@ -4,7 +4,7 @@ struct ScenarioView: View {
     @EnvironmentObject private var store: DataStore
     @EnvironmentObject private var speech: SpeechService
     @State private var selectedID: String = ""
-    @State private var activeLineID: UUID? = nil
+   @State private var activeLineID: String? = nil
 
     private var dialogue: ScenarioDialogue {
         store.scenarioDialogues.first { $0.id == selectedID } ?? store.scenarioDialogues[0]

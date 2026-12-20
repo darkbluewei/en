@@ -95,7 +95,7 @@ struct ScenarioView: View {
                         .padding(16)
                         .sfHoverCard(cornerRadius: 14, tint: .teal)
                     }
-                }
+
                     let related = store.relatedWords(for: dialogue)
                     if !related.isEmpty {
                         VStack(alignment: .leading, spacing: 8) {
@@ -110,6 +110,7 @@ struct ScenarioView: View {
                         }
                         .padding(16)
                         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14))
+                    }
                     }
                 .padding(24)
             }

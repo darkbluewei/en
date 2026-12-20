@@ -18,8 +18,9 @@ struct ContentView: View {
                 }
 
                 Section("训练巩固") {
-                    navLink(.quiz, badge: store.wrongQuestionIDs.isEmpty ? nil : "错\(store.wrongQuestionIDs.count)")
+                    navLink(.wordBank, badge: "\(store.words.count)")
                     navLink(.study, badge: store.dueWords.isEmpty ? nil : "\(store.dueWords.count)")
+                    navLink(.quiz, badge: store.wrongQuestionIDs.isEmpty ? nil : "错\(store.wrongQuestionIDs.count)")
                     navLink(.shadowing)
                 }
 
@@ -28,8 +29,7 @@ struct ContentView: View {
                     navLink(.aiTutor)
                 }
 
-                Section("管理与统计") {
-                    navLink(.wordBank)
+                Section("数据与偏好") {
                     navLink(.stats)
                     navLink(.settings)
                 }
@@ -60,19 +60,30 @@ struct ContentView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
             .navigationTitle(activeTab.rawValue)
-            .navigationSubtitle("初学者英语口语学院 · macOS 原生")
+            .navigationSubtitle("点击任意英文单词或句子即可朗读")
             .toolbar {
                 ToolbarItemGroup(placement: .primaryAction) {
+                    if speech.isSpeaking {
+                        Button {
+                            speech.stopSpeaking()
+                        } label: {
+                            Label("停止朗读", systemImage: "stop.circle.fill")
+                                .foregroundStyle(Color.red)
+                        }
+                    }
+
                     StatusGlassPill(icon: "flame.fill", value: "\(store.stats.streakDays)天", tint: .red)
                     StatusGlassPill(icon: "star.fill", value: "Lv.\(store.stats.level) · \(store.stats.xp)XP", tint: .orange)
 
                     Menu {
                         Button("美式英语 (en-US)") { store.aiConfig.preferredAccent = "en-US" }
                         Button("英式英语 (en-GB)") { store.aiConfig.preferredAccent = "en-GB" }
+                        Divider()
+                        Button("正常语速 (0.46)") { store.aiConfig.speechRate = 0.46 }
+                        Button("慢速跟读 (0.34)") { store.aiConfig.speechRate = 0.34 }
                     } label: {
                         Label(store.aiConfig.preferredAccent == "en-GB" ? "英音" : "美音", systemImage: "speaker.wave.2.fill")
                     }
-                    .help("切换默认朗读口音")
                 }
             }
         }

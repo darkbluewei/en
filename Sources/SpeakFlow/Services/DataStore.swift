@@ -8,7 +8,8 @@ final class DataStore: ObservableObject {
     @Published var wrongQuestionIDs: [String] = [] { didSet { saveWrongQuestions() } }
 
     private let appSupportDir: URL
-    private var wordsURL: URL { appSupportDir.appendingPathComponent("words.json") }
+    // Use words_v3.json so rich dictionary fields never conflict with legacy v1/v2 json
+    private var wordsURL: URL { appSupportDir.appendingPathComponent("words_v3.json") }
     private var statsURL: URL { appSupportDir.appendingPathComponent("stats.json") }
     private var configURL: URL { appSupportDir.appendingPathComponent("config.json") }
     private var wrongURL: URL { appSupportDir.appendingPathComponent("wrong_questions.json") }
@@ -29,11 +30,26 @@ final class DataStore: ObservableObject {
         words.filter { $0.isMastered }.count
     }
 
-    // SM-2 simplified
+    var bookmarkedCount: Int {
+        words.filter { $0.isBookmarked }.count
+    }
+
+    var dailyWord: WordItem? {
+        guard !words.isEmpty else { return nil }
+        let dayIndex = Calendar.current.ordinality(of: .day, in: .year, for: Date()) ?? 0
+        return words[dayIndex % words.count]
+    }
+
     enum ReviewQuality {
         case forgot
         case fuzzy
         case remembered
+    }
+
+    func toggleBookmark(_ word: WordItem) {
+        if let idx = words.firstIndex(where: { $0.id == word.id }) {
+            words[idx].isBookmarked.toggle()
+        }
     }
 
     func reviewWord(_ word: WordItem, quality: ReviewQuality) {
@@ -111,12 +127,9 @@ final class DataStore: ObservableObject {
 
     func recordGameScore(game: String, score: Int) {
         switch game {
-        case "match":
-            if score > stats.bestMatchScore { stats.bestMatchScore = score }
-        case "builder":
-            if score > stats.bestBuilderScore { stats.bestBuilderScore = score }
-        case "listening":
-            if score > stats.bestListeningScore { stats.bestListeningScore = score }
+        case "match": if score > stats.bestMatchScore { stats.bestMatchScore = score }
+        case "builder": if score > stats.bestBuilderScore { stats.bestBuilderScore = score }
+        case "listening": if score > stats.bestListeningScore { stats.bestListeningScore = score }
         default: break
         }
         stats.addXP(max(10, score / 10))
@@ -151,13 +164,15 @@ final class DataStore: ObservableObject {
             for line in lines {
                 let cols = line.components(separatedBy: ",").map { $0.trimmingCharacters(in: .whitespaces) }
                 guard cols.count >= 3, cols[0].lowercased() != "word", !existing.contains(cols[0].lowercased()) else { continue }
+                let ex = cols.count > 3 && !cols[3].isEmpty
+                    ? [UsageExample(english: cols[3], chinese: cols.count > 4 ? cols[4] : "", context: "导入例句")]
+                    : []
                 words.insert(WordItem(
                     word: cols[0],
-                    phonetic: cols.count > 1 ? cols[1] : "",
+                    phoneticUS: cols.count > 1 ? cols[1] : "",
                     meaning: cols[2],
-                    exampleSentence: cols.count > 3 ? cols[3] : "",
-                    exampleTranslation: cols.count > 4 ? cols[4] : "",
-                    spokenTip: cols.count > 5 ? cols[5] : "",
+                    detailedExplanation: cols.count > 5 ? cols[5] : "",
+                    examples: ex,
                     category: .custom
                 ), at: 0)
                 imported += 1

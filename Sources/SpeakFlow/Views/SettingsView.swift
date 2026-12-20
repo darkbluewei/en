@@ -3,7 +3,6 @@ import SwiftUI
 struct SettingsView: View {
     @EnvironmentObject private var store: DataStore
     @EnvironmentObject private var speech: SpeechService
-
     @State private var testing = false
     @State private var testStatus: String? = nil
 
@@ -23,7 +22,6 @@ struct SettingsView: View {
                     speech.speak("Nice to meet you! Let's practice English together.", accent: store.aiConfig.preferredAccent, rate: store.aiConfig.speechRate)
                 }
             }
-
             Section("AI 口语私教接口（OpenAI 兼容，可选）") {
                 HStack {
                     Text("快捷预设：").foregroundStyle(.secondary)
@@ -37,22 +35,15 @@ struct SettingsView: View {
                 HStack {
                     Button(testing ? "测试中…" : "测试连接") { Task { await runTest() } }
                         .disabled(testing || !store.aiConfig.isConfigured)
-                    if let s = testStatus {
-                        Text(s).font(.caption).foregroundStyle(s.hasPrefix("成功") ? .green : .red)
-                    }
+                    if let s = testStatus { Text(s).font(.caption).foregroundStyle(s.hasPrefix("成功") ? Color.green : Color.red) }
                 }
             }
-
             Section("数据存储说明") {
-                Text("学习进度、错题本、游戏最高分和设置均保存在本地：~/Library/Application Support/SpeakFlow/")
-                    .font(.caption).foregroundStyle(.secondary)
+                Text("v3.0 精编词条与进度保存在：~/Library/Application Support/SpeakFlow/words_v3.json").font(.caption).foregroundStyle(.secondary)
             }
         }
-        .formStyle(.grouped)
-        .navigationTitle("设置")
-        .padding(12)
+        .formStyle(.grouped).navigationTitle("设置").padding(12)
     }
-
     private func runTest() async {
         testing = true; testStatus = nil; defer { testing = false }
         do { testStatus = "成功：\(try await AIService.testConnection(config: store.aiConfig))" }

@@ -2,11 +2,15 @@ import Foundation
 
 struct FoundationEntry: Identifiable, Hashable {
     let id = UUID()
-    let display: String       // e.g. "1" / "1st" / "Monday"
-    let english: String       // e.g. "one" / "first" / "Monday"
+    let display: String
+    let english: String
     let phonetic: String
     let meaning: String
     let tip: String
+    let usage: String
+    let example: String
+    let exampleCN: String
+    let related: [String]
 }
 
 struct FoundationTopic: Identifiable, Hashable {

@@ -5,6 +5,7 @@ import Speech
 @MainActor
 final class SpeechService: NSObject, ObservableObject {
     @Published var isSpeaking = false
+    @Published var lastSpokenText = ""
     @Published var isRecording = false
     @Published var recognizedText = ""
     @Published var statusMessage = ""
@@ -23,13 +24,20 @@ final class SpeechService: NSObject, ObservableObject {
     }
 
     func speak(_ text: String, accent: String = "en-US", rate: Double = 0.46) {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
         if synthesizer.isSpeaking { synthesizer.stopSpeaking(at: .immediate) }
-        let utterance = AVSpeechUtterance(string: text)
+        let utterance = AVSpeechUtterance(string: trimmed)
         utterance.voice = AVSpeechSynthesisVoice(language: accent) ?? AVSpeechSynthesisVoice(language: "en-US")
         utterance.rate = Float(rate)
         utterance.pitchMultiplier = 1.0
+        lastSpokenText = trimmed
         isSpeaking = true
         synthesizer.speak(utterance)
+    }
+
+    func speakSlowly(_ text: String, accent: String = "en-US") {
+        speak(text, accent: accent, rate: 0.34)
     }
 
     func stopSpeaking() {

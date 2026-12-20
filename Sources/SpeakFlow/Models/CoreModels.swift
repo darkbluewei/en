@@ -1,25 +1,70 @@
 import Foundation
 
 enum WordCategory: String, Codable, CaseIterable, Identifiable {
-    case daily = "日常口语"
-    case work = "职场沟通"
-    case social = "社交表达"
-    case travel = "旅行出行"
     case basics = "基础必备"
+    case daily = "日常口语"
+    case social = "社交表达"
+    case work = "职场沟通"
+    case travel = "旅行出行"
+    case emotion = "情绪与观点"
     case custom = "自定义"
 
     var id: String { rawValue }
 }
 
+enum WordRegister: String, Codable, CaseIterable, Identifiable {
+    case casual = "口语随意"
+    case neutral = "日常通用"
+    case polite = "礼貌客气"
+    case professional = "职场专业"
+    case formal = "书面正式"
+
+    var id: String { rawValue }
+}
+
+struct RelatedExpression: Identifiable, Codable, Hashable {
+    var id: UUID = UUID()
+    var english: String
+    var meaning: String
+    var nuance: String
+}
+
+struct UsageExample: Identifiable, Codable, Hashable {
+    var id: UUID = UUID()
+    var english: String
+    var chinese: String
+    var context: String
+}
+
+struct WordMistake: Codable, Hashable {
+    var wrong: String
+    var right: String
+    var reason: String
+}
+
 struct WordItem: Identifiable, Codable, Hashable {
     var id: UUID = UUID()
     var word: String
-    var phonetic: String
+    var phoneticUS: String
+    var phoneticUK: String = ""
+    var partOfSpeech: String = "短语"
     var meaning: String
-    var exampleSentence: String
-    var exampleTranslation: String
-    var spokenTip: String
-    var category: WordCategory
+    var detailedExplanation: String = ""
+    var usage: String = ""
+    var scenarios: [String] = []
+    var examples: [UsageExample] = []
+    var synonyms: [RelatedExpression] = []
+    var antonyms: [RelatedExpression] = []
+    var spokenTip: String = ""
+    var commonMistake: WordMistake? = nil
+    var register: WordRegister = .neutral
+    var category: WordCategory = .daily
+    var isBookmarked: Bool = false
+
+    // Compatibility helpers for views & quick access
+    var phonetic: String { phoneticUS }
+    var exampleSentence: String { examples.first?.english ?? "" }
+    var exampleTranslation: String { examples.first?.chinese ?? "" }
 
     // Simplified SM-2 spaced repetition state
     var intervalDays: Int = 0
@@ -38,8 +83,6 @@ struct LearningStats: Codable {
     var recentScores: [Int] = []
     var streakDays: Int = 0
     var lastStudyDateString: String = ""
-
-    // v2.0 gamification & full curriculum tracking
     var xp: Int = 0
     var completedFoundationIDs: [String] = []
     var completedGrammarIDs: [String] = []
@@ -125,6 +168,7 @@ enum PracticeScenario: String, CaseIterable, Identifiable {
     case workplace = "职场会议"
     case dining = "餐厅点餐"
     case hotel = "酒店入住"
+    case shopping = "购物退换"
     case interview = "求职面试"
 
     var id: String { rawValue }
@@ -136,9 +180,11 @@ enum PracticeScenario: String, CaseIterable, Identifiable {
         case .workplace:
             return "You are a supportive English-speaking colleague in a tech/business meeting. Respond professionally and naturally (2-4 sentences). End with a brief Chinese coaching note starting with 【表达建议】 covering grammar or more idiomatic phrasing."
         case .dining:
-            return "You are a polite waiter/server at a cozy American restaurant. Roleplay ordering food and drinks (2-4 sentences). End with a brief Chinese coaching note starting with 【表达建议】 if helpful."
+            return "You are a polite server at a cozy American restaurant. Roleplay ordering food and drinks (2-4 sentences). End with a brief Chinese coaching note starting with 【表达建议】 if helpful."
         case .hotel:
             return "You are a helpful hotel front desk receptionist assisting with check-in and requests (2-4 sentences). End with a brief Chinese coaching note starting with 【表达建议】 if helpful."
+        case .shopping:
+            return "You are a friendly retail store assistant helping with sizes, prices, and returns (2-4 sentences). End with a brief Chinese coaching note starting with 【表达建议】 if helpful."
         case .interview:
             return "You are a constructive hiring manager conducting a spoken English job interview. Ask one follow-up question at a time (2-4 sentences). End with a brief Chinese coaching note starting with 【表达建议】 to polish the user's answer."
         }
@@ -167,7 +213,7 @@ enum AppTab: String, CaseIterable, Identifiable {
     case shadowing = "口语跟读"
     case games = "游戏乐园"
     case aiTutor = "AI 私教"
-    case wordBank = "词库管理"
+    case wordBank = "词典词库"
     case stats = "学习统计"
     case settings = "设置"
 

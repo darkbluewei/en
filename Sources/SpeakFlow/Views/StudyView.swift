@@ -29,7 +29,7 @@ struct StudyView: View {
                         store.resetProgress()
                         showMeaning = false
                     }
-                    .buttonStyle(.bordered)
+                    .sfGlassButton(prominent: false)
                 }
             }
             .padding(.horizontal, 28)
@@ -61,10 +61,10 @@ struct StudyView: View {
                     HStack(spacing: 12) {
                         Button {
                             speech.speak(word.word, accent: store.aiConfig.preferredAccent, rate: store.aiConfig.speechRate)
-                        } label: { Label("朗读单词", systemImage: "speaker.wave.2.fill") }.buttonStyle(.bordered)
+                        } label: { Label("朗读单词", systemImage: "speaker.wave.2.fill") }.sfGlassButton(prominent: false)
                         Button {
                             speech.speak(word.exampleSentence, accent: store.aiConfig.preferredAccent, rate: store.aiConfig.speechRate)
-                        } label: { Label("朗读例句", systemImage: "text.bubble.fill") }.buttonStyle(.bordered)
+                        } label: { Label("朗读例句", systemImage: "text.bubble.fill") }.sfGlassButton(prominent: false)
                     }
                     Divider()
                     if showMeaning {
@@ -84,7 +84,7 @@ struct StudyView: View {
                         Button("点击显示释义与例句") {
                             withAnimation { showMeaning = true }
                         }
-                        .buttonStyle(.borderedProminent)
+                        .sfGlassButton(prominent: true)
                         .controlSize(.large)
                     }
                 }
@@ -94,9 +94,9 @@ struct StudyView: View {
 
                 if showMeaning {
                     HStack(spacing: 16) {
-                        Button("忘了 (10分钟)") { rate(word, .forgot) }.buttonStyle(.bordered).tint(.red).controlSize(.large)
-                        Button("模糊 (+5 XP)") { rate(word, .fuzzy) }.buttonStyle(.bordered).tint(.orange).controlSize(.large)
-                        Button("记住了 (+10 XP)") { rate(word, .remembered) }.buttonStyle(.borderedProminent).tint(.green).controlSize(.large)
+                        Button("忘了 (10分钟)") { rate(word, .forgot) }.sfGlassButton(prominent: false).tint(.red).controlSize(.large)
+                        Button("模糊 (+5 XP)") { rate(word, .fuzzy) }.sfGlassButton(prominent: false).tint(.orange).controlSize(.large)
+                        Button("记住了 (+10 XP)") { rate(word, .remembered) }.sfGlassButton(prominent: true).tint(.green).controlSize(.large)
                     }
                 }
             } else {

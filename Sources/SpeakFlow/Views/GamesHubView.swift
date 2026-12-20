@@ -67,7 +67,7 @@ private struct WordMatchGameView: View {
                 Label("连击：x\(max(1, combo))", systemImage: "bolt.fill").foregroundStyle(.blue).font(.headline)
                 Label("最高：\(store.stats.bestMatchScore)", systemImage: "trophy.fill").foregroundStyle(.purple).font(.subheadline)
                 Spacer()
-                Button("新一局") { setupGame() }.buttonStyle(.bordered)
+                Button("新一局") { setupGame() }.sfGlassButton(prominent: false)
             }
             .padding(.horizontal, 28)
 
@@ -78,7 +78,7 @@ private struct WordMatchGameView: View {
                     Text("本局得分 \(score) · 已为你发放 XP 奖励")
                         .foregroundStyle(.secondary)
                     Button("再玩一局") { setupGame() }
-                        .buttonStyle(.borderedProminent)
+                        .sfGlassButton(prominent: true)
                         .controlSize(.large)
                 }
                 .padding(40)
@@ -219,7 +219,7 @@ private struct SentenceBuilderGameView: View {
                                 pool.append(w)
                                 feedback = nil
                             }
-                            .buttonStyle(.borderedProminent)
+                            .sfGlassButton(prominent: true)
                         }
                     }
                 }
@@ -235,7 +235,7 @@ private struct SentenceBuilderGameView: View {
                             chosen.append(w)
                             feedback = nil
                         }
-                        .buttonStyle(.bordered)
+                        .sfGlassButton(prominent: false)
                         .controlSize(.large)
                     }
                 }
@@ -247,16 +247,16 @@ private struct SentenceBuilderGameView: View {
                 }
 
                 HStack(spacing: 12) {
-                    Button("重排本关") { loadPuzzle() }.buttonStyle(.bordered)
+                    Button("重排本关") { loadPuzzle() }.sfGlassButton(prominent: false)
                     Button("检查语序") { checkAnswer() }
-                        .buttonStyle(.borderedProminent)
+                        .sfGlassButton(prominent: true)
                         .disabled(!pool.isEmpty)
                     if isCorrect {
                         Button("下一关") {
                             index += 1
                             loadPuzzle()
                         }
-                        .buttonStyle(.borderedProminent)
+                        .sfGlassButton(prominent: true)
                         .tint(.green)
                     }
                 }
@@ -327,7 +327,7 @@ private struct ListeningBlitzGameView: View {
                         .padding(.horizontal, 18)
                         .padding(.vertical, 8)
                 }
-                .buttonStyle(.borderedProminent)
+                .sfGlassButton(prominent: true)
                 .controlSize(.large)
 
                 LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 14) {
@@ -355,7 +355,7 @@ private struct ListeningBlitzGameView: View {
                 if let fb = feedback {
                     Text(fb).font(.headline)
                     Button("下一题") { nextRound() }
-                        .buttonStyle(.borderedProminent)
+                        .sfGlassButton(prominent: true)
                 }
             }
             .padding(28)

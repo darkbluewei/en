@@ -44,7 +44,7 @@ struct QuizCenterView: View {
                 .onChange(of: mode) { startSession() }
 
                 Button("重新出题") { startSession() }
-                    .buttonStyle(.bordered)
+                    .sfGlassButton(prominent: false)
             }
             .padding(.horizontal, 28)
             .padding(.top, 20)
@@ -63,7 +63,7 @@ struct QuizCenterView: View {
                     Text("答对 \(sessionCorrect) / \(sessionQuestions.count) 题 · 已自动获得经验奖励")
                         .foregroundStyle(.secondary)
                     Button("再来一组") { startSession() }
-                        .buttonStyle(.borderedProminent)
+                        .sfGlassButton(prominent: true)
                         .controlSize(.large)
                 }
                 .padding(40)
@@ -100,7 +100,7 @@ struct QuizCenterView: View {
                         } label: {
                             Label("朗读正确句子", systemImage: "speaker.wave.2.fill")
                         }
-                        .buttonStyle(.bordered)
+                        .sfGlassButton(prominent: false)
                         .controlSize(.small)
                     }
 
@@ -148,7 +148,7 @@ struct QuizCenterView: View {
                             Button(currentIndex + 1 < sessionQuestions.count ? "下一题" : "查看成绩") {
                                 nextQuestion()
                             }
-                            .buttonStyle(.borderedProminent)
+                            .sfGlassButton(prominent: true)
                             .controlSize(.large)
                         }
                     }

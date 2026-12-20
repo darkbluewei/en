@@ -33,7 +33,8 @@ struct ScenarioView: View {
                 .padding(.vertical, 4)
                 .tag(item.id)
             }
-            .frame(width: 260)
+            .frame(width: 250)
+            .scrollContentBackground(.hidden)
 
             Divider()
 
@@ -53,7 +54,7 @@ struct ScenarioView: View {
                         } label: {
                             Label(done ? "已练完" : "标记已掌握 +25 XP", systemImage: done ? "checkmark.seal.fill" : "seal")
                         }
-                        .buttonStyle(.borderedProminent)
+                        .sfGlassButton(prominent: true)
                         .tint(done ? .green : .accentColor)
                     }
 
@@ -72,7 +73,7 @@ struct ScenarioView: View {
                                 } label: {
                                     Label("朗读", systemImage: "speaker.wave.2")
                                 }
-                                .buttonStyle(.bordered)
+                                .sfGlassButton(prominent: false)
                                 .controlSize(.small)
 
                                 Button {
@@ -91,7 +92,7 @@ struct ScenarioView: View {
                                         systemImage: speech.isRecording && activeLineID == line.id ? "stop.circle.fill" : "mic.fill"
                                     )
                                 }
-                                .buttonStyle(.borderedProminent)
+                                .sfGlassButton(prominent: true)
                                 .tint(speech.isRecording && activeLineID == line.id ? .red : .accentColor)
                                 .controlSize(.small)
                             }

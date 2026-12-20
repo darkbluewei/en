@@ -29,7 +29,8 @@ struct GrammarView: View {
                 .padding(.vertical, 4)
                 .tag(item.id)
             }
-            .frame(width: 260)
+            .frame(width: 250)
+            .scrollContentBackground(.hidden)
 
             Divider()
 
@@ -49,7 +50,7 @@ struct GrammarView: View {
                         } label: {
                             Label(done ? "已掌握本课" : "完成本课 +30 XP", systemImage: done ? "checkmark.seal.fill" : "seal")
                         }
-                        .buttonStyle(.borderedProminent)
+                        .sfGlassButton(prominent: true)
                         .tint(done ? .green : .accentColor)
                     }
 
@@ -132,7 +133,7 @@ struct GrammarView: View {
                                         .foregroundStyle(Color.accentColor)
                                 }
                                 .padding(12)
-                                .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
+                                .sfHoverCard(cornerRadius: 12, tint: .accentColor)
                             }
                             .buttonStyle(.plain)
                         }

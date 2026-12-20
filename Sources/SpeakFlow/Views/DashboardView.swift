@@ -7,34 +7,45 @@ struct DashboardView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
-                // Hero banner
-                HStack(spacing: 20) {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("初学者口语学院 · SpeakFlow v2")
-                            .font(.largeTitle.bold())
-                        Text("从数字/星期/月份打底，到语法用法、场景跟读、综合刷题与趣味游戏。")
+                // Hero panel
+                HStack(spacing: 24) {
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text("欢迎回来，开始今天的口语练习")
+                            .font(.system(size: 28, weight: .bold, design: .rounded))
+                        Text("从基数/序数/星期/月份打底，到语法用法、场景跟读、刷题判分与趣味游戏。")
                             .font(.body)
                             .foregroundStyle(.secondary)
 
-                        HStack(spacing: 14) {
+                        HStack(spacing: 10) {
                             Label("Lv.\(store.stats.level)", systemImage: "star.circle.fill")
+                                .font(.caption.weight(.semibold))
                                 .foregroundStyle(.orange)
-                                .font(.headline)
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 5)
+                                .sfGlassCapsule(tint: .orange.opacity(0.18))
+
                             Label("连续 \(store.stats.streakDays) 天", systemImage: "flame.fill")
+                                .font(.caption.weight(.semibold))
                                 .foregroundStyle(.red)
-                                .font(.headline)
-                            Label("练习正确率 \(store.stats.quizAccuracy)%", systemImage: "checkmark.circle.fill")
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 5)
+                                .sfGlassCapsule(tint: .red.opacity(0.16))
+
+                            Label("正确率 \(store.stats.quizAccuracy)%", systemImage: "checkmark.circle.fill")
+                                .font(.caption.weight(.semibold))
                                 .foregroundStyle(.green)
-                                .font(.headline)
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 5)
+                                .sfGlassCapsule(tint: .green.opacity(0.16))
                         }
-                        .padding(.top, 4)
+                        .padding(.top, 2)
                     }
 
                     Spacer()
 
-                    VStack(alignment: .trailing, spacing: 6) {
+                    VStack(alignment: .trailing, spacing: 8) {
                         Text("\(store.stats.xp) XP")
-                            .font(.system(size: 28, weight: .bold, design: .rounded))
+                            .font(.system(size: 32, weight: .bold, design: .rounded))
                             .foregroundStyle(Color.accentColor)
                         ProgressView(value: Double(store.stats.xpIntoCurrentLevel), total: 100)
                             .frame(width: 170)
@@ -44,10 +55,10 @@ struct DashboardView: View {
                     }
                 }
                 .padding(24)
-                .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 20))
+                .sfHoverCard(cornerRadius: 20, tint: .accentColor)
 
                 Text("推荐学习路径")
-                    .font(.title2.bold())
+                    .font(.title3.bold())
 
                 LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())], spacing: 16) {
                     DashboardCard(
@@ -93,8 +104,9 @@ struct DashboardView: View {
                     ) { selectedTab = .aiTutor }
                 }
             }
-            .padding(28)
+            .padding(26)
         }
+        .scrollContentBackground(.hidden)
     }
 }
 
@@ -113,11 +125,11 @@ private struct DashboardCard: View {
                     Image(systemName: icon)
                         .font(.title2)
                         .foregroundStyle(tint)
-                        .frame(width: 38, height: 38)
-                        .background(tint.opacity(0.14), in: RoundedRectangle(cornerRadius: 10))
+                        .frame(width: 40, height: 40)
+                        .background(tint.opacity(0.14), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
                     Spacer()
-                    Image(systemName: "chevron.right")
-                        .font(.caption)
+                    Image(systemName: "arrow.up.right")
+                        .font(.caption.weight(.semibold))
                         .foregroundStyle(.secondary)
                 }
                 Text(title)
@@ -134,8 +146,8 @@ private struct DashboardCard: View {
                     .foregroundStyle(tint)
             }
             .padding(18)
-            .frame(maxWidth: .infinity, minHeight: 155, alignment: .topLeading)
-            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
+            .frame(maxWidth: .infinity, minHeight: 158, alignment: .topLeading)
+            .sfHoverCard(cornerRadius: 16, tint: tint)
         }
         .buttonStyle(.plain)
     }

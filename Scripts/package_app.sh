@@ -3,8 +3,8 @@ set -euo pipefail
 
 APP_NAME="SpeakFlow"
 BUNDLE_ID="com.speakflow.macos"
-VERSION="2.0.0"
-BUILD_NUMBER="2"
+VERSION="2.1.0"
+BUILD_NUMBER="3"
 
 BIN_PATH=".build/arm64-apple-macosx/release/${APP_NAME}"
 if [ ! -f "$BIN_PATH" ]; then

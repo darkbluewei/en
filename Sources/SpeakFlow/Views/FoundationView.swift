@@ -32,7 +32,8 @@ struct FoundationView: View {
                 .padding(.vertical, 4)
                 .tag(topic.id)
             }
-            .frame(width: 260)
+            .frame(width: 250)
+            .scrollContentBackground(.hidden)
 
             Divider()
 
@@ -52,7 +53,7 @@ struct FoundationView: View {
                         } label: {
                             Label(done ? "已学完" : "标记完成 +25 XP", systemImage: done ? "checkmark.seal.fill" : "seal")
                         }
-                        .buttonStyle(.borderedProminent)
+                        .sfGlassButton(prominent: true)
                         .tint(done ? .green : .accentColor)
                     }
 
@@ -104,8 +105,7 @@ struct FoundationView: View {
                                 }
                                 .padding(14)
                                 .frame(maxWidth: .infinity, minHeight: 125, alignment: .topLeading)
-                                .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14))
-                                .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.primary.opacity(0.06), lineWidth: 1))
+                                .sfHoverCard(cornerRadius: 14, tint: .accentColor)
                             }
                             .buttonStyle(.plain)
                         }
